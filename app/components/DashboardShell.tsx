@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { getAccessToken, signOutEverywhere } from "@/lib/auth";
 
-type Profile = { id: string; email: string; full_name: string; role: string | null; is_admin: boolean };
+type Profile = { id: string; email: string | null; full_name: string; role: string | null; is_admin: boolean; account_type: "admin" | "member" };
 
 const iconMap: Record<string, string> = {
   Overview: "◫", "Membership review": "▤", "Function assignments": "⚙", "Admin activity": "◷",
@@ -24,22 +24,21 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     let alive = true;
     async function load() {
       try {
-        if (!supabase) throw new Error("Authentication is not configured.");
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) { router.replace("/login"); return; }
+        const token = await getAccessToken();
+        if (!token) { router.replace("/login"); return; }
         const apiBase = process.env.NEXT_PUBLIC_API_URL;
         if (!apiBase) throw new Error("The API URL is not configured.");
-        const response = await fetch(`${apiBase}/membership/me`, {
-          headers: { Authorization: `Bearer ${data.session.access_token}` },
+        const response = await fetch(`${apiBase}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
         });
-        if (!response.ok) { await supabase.auth.signOut(); router.replace("/login"); return; }
+        if (!response.ok) { await signOutEverywhere(); router.replace("/login"); return; }
         const me = await response.json() as Profile;
         if (!alive) return;
         setProfile(me);
         if (me.is_admin) setCanReview(true);
         else {
           const queue = await fetch(`${apiBase}/admin/membership-applications?status_filter=pending`, {
-            headers: { Authorization: `Bearer ${data.session.access_token}` },
+            headers: { Authorization: `Bearer ${token}` },
           });
           if (alive) setCanReview(queue.ok);
         }
@@ -57,9 +56,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     const items = [{ label: "Overview", href: "/dashboard" }];
     if (profile?.is_admin || canReview) items.push({ label: "Membership review", href: "/admin" });
     if (profile?.is_admin) { items.push({ label: "Function assignments", href: "/admin/functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
-    if (profile?.role) {
-      items.push({ label: "Articles", href: "/dashboard/articles" });
-      items.push({ label: "Certificates", href: "/dashboard/certificates" });
+    if (profile?.role || profile?.is_admin) {
+      if (profile.role) { items.push({ label: "Articles", href: "/dashboard/articles" }); items.push({ label: "Certificates", href: "/dashboard/certificates" }); }
       if (profile.is_admin) items.push({ label: "Members", href: "/dashboard/members" });
     } else {
       items.push({ label: "My membership", href: "/membership/status" });
@@ -68,7 +66,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }, [profile, canReview]);
 
   async function signOut() {
-    await supabase?.auth.signOut();
+    await signOutEverywhere();
     router.replace("/");
   }
 
