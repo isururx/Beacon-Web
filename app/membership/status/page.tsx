@@ -9,7 +9,7 @@ type Application = {
   student_id: string;
   faculty: string;
   academic_year: string;
-  status: "pending" | "accepted" | "rejected";
+  status: "pending" | "approved" | "rejected" | "withdrawn";
   review_note?: string | null;
   submitted_at: string;
   reviewed_at?: string | null;
@@ -17,7 +17,8 @@ type Application = {
 
 const statusCopy = {
   pending: { title: "Application under review", description: "The Beacon team has received your application. You will see an update here after it has been reviewed." },
-  accepted: { title: "Welcome to Colombo Beacon!", description: "Your membership application has been accepted." },
+  approved: { title: "Welcome to Colombo Beacon!", description: "Your membership application has been approved." },
+  withdrawn: { title: "Application withdrawn", description: "Your previous application was withdrawn. You can submit a new application." },
   rejected: { title: "Application not approved", description: "Your application has been reviewed. Please read the note below if one was provided." },
 };
 
@@ -44,12 +45,40 @@ export default function MembershipStatusPage() {
         return;
       }
       try {
-        const response = await fetch(`${apiBase}/membership/applications/me`, {
-          headers: { Authorization: `Bearer ${data.session.access_token}` },
+        const authHeaders = { Authorization: `Bearer ${data.session.access_token}` };
+        let response = await fetch(`${apiBase}/membership/applications/me`, {
+          headers: authHeaders,
         });
+
+        // If email verification succeeded but the callback's application POST failed,
+        // resume submission from the registration details saved in Supabase metadata.
+        if (response.status === 404) {
+          const metadata = data.session.user.user_metadata ?? {};
+          const payload = {
+            name_with_initials: metadata.name_with_initials,
+            first_name: metadata.first_name,
+            middle_name: metadata.middle_name ?? null,
+            last_name: metadata.last_name,
+            phone: metadata.mobile,
+            student_id: metadata.student_id,
+            faculty: metadata.faculty,
+            academic_year: metadata.academic_year,
+            motivation: metadata.motivation ?? null,
+          };
+          if (!payload.name_with_initials || !payload.first_name || !payload.last_name ||
+              !payload.phone || !payload.student_id || !payload.faculty || !payload.academic_year) {
+            throw new Error("We couldn't find your saved registration details. Please contact the Beacon team.");
+          }
+          response = await fetch(`${apiBase}/membership/applications/me`, {
+            method: "POST",
+            headers: { ...authHeaders, "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+        }
+
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || "Unable to load your application.");
-        if (active) setApplication(result.application);
+        if (active) setApplication(result.application ?? result);
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : "Unable to load your application.");
       } finally {
@@ -79,7 +108,7 @@ export default function MembershipStatusPage() {
           {loading ? <p className="text-sm text-slate-400">Loading your application...</p> :
             error ? <div><p className="text-sm text-red-200">{error}</p><Link href="/register" className="mt-5 inline-block text-sm text-blue-300">Submit an application</Link></div> :
             application ? <>
-              <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${application.status === "accepted" ? "bg-emerald-400/10 text-emerald-300" : application.status === "rejected" ? "bg-red-400/10 text-red-300" : "bg-amber-400/10 text-amber-200"}`}>{application.status.toUpperCase()}</span>
+              <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${application.status === "approved" ? "bg-emerald-400/10 text-emerald-300" : application.status === "rejected" ? "bg-red-400/10 text-red-300" : application.status === "withdrawn" ? "bg-slate-400/10 text-slate-300" : "bg-amber-400/10 text-amber-200"}`}>{application.status.toUpperCase()}</span>
               <h2 className="mt-5 text-xl font-semibold">{statusCopy[application.status].title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-400">{statusCopy[application.status].description}</p>
               <dl className="mt-7 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2">
