@@ -55,7 +55,7 @@ export default function DashboardPage() {
     </section>
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="Account status" value={loading ? "…" : profile?.role ? "Active" : "Pending"} note={profile?.role ? "Your Beacon access is active" : "Membership review in progress"} tone="text-emerald-600" />
+      <StatCard label="Account status" value={loading ? "…" : (profile?.is_admin || profile?.role) ? "Active" : "Pending"} note={profile?.is_admin || profile?.role ? "Your Beacon access is active" : "Membership review in progress"} tone="text-emerald-600" />
       <StatCard label="Pending reviews" value={reviewAccess ? String(pending.length) : "—"} note={reviewAccess ? "Applications awaiting action" : "No review assignment"} tone="text-amber-600" />
       <StatCard label="Your role" value={profile?.is_admin ? "Admin" : profile?.role ? "Member" : "Applicant"} note="Based on your account permissions" tone="text-sky-700" />
       <StatCard label="Workspace" value="Ready" note="Your authorized tools in one place" tone="text-emerald-600" />
