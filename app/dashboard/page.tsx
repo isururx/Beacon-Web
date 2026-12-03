@@ -47,7 +47,8 @@ export default function DashboardPage() {
   }, []);
 
   const name = profile?.full_name?.trim().split(/\s+/)[0] || "there";
-  const isStaff = Boolean(profile?.is_admin || reviewAccess);
+  const isAdmin = profile?.account_type === "admin" || profile?.is_admin === true;
+  const isStaff = Boolean(isAdmin || reviewAccess);
   return <div className="space-y-8">
     <section className="flex flex-wrap items-end justify-between gap-4">
       <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3986a6]">Your workspace</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Good to see you, {name}.</h1><p className="mt-2 text-sm text-slate-500">Here’s what’s happening across Colombo Beacon today.</p></div>
@@ -67,7 +68,7 @@ export default function DashboardPage() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {isStaff && <Link href="/admin" className="group rounded-xl border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50/50"><span className="text-lg text-sky-700">▤</span><p className="mt-3 text-sm font-bold text-slate-800">Membership applications</p><p className="mt-1 text-xs text-slate-500">Review and process applications</p></Link>}
           {profile?.is_admin && <Link href="/admin/functions" className="group rounded-xl border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50/50"><span className="text-lg text-sky-700">⚙</span><p className="mt-3 text-sm font-bold text-slate-800">Function assignments</p><p className="mt-1 text-xs text-slate-500">Manage operational responsibilities</p></Link>}
-          {!profile?.role && <Link href="/membership/status" className="group rounded-xl border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50/50"><span className="text-lg text-sky-700">◉</span><p className="mt-3 text-sm font-bold text-slate-800">My membership</p><p className="mt-1 text-xs text-slate-500">Track your application status</p></Link>}
+          {!loading && profile && !isAdmin && !profile.role && <Link href="/membership/status" className="group rounded-xl border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50/50"><span className="text-lg text-sky-700">◉</span><p className="mt-3 text-sm font-bold text-slate-800">My membership</p><p className="mt-1 text-xs text-slate-500">Track your application status</p></Link>}
           <Link href="/" className="group rounded-xl border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50/50"><span className="text-lg text-sky-700">↗</span><p className="mt-3 text-sm font-bold text-slate-800">Public website</p><p className="mt-1 text-xs text-slate-500">Visit the Colombo Beacon site</p></Link>
         </div>
       </div>
