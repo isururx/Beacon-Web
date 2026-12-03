@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 type Profile = { id: string; email: string; full_name: string; role: string | null; is_admin: boolean };
 
 const iconMap: Record<string, string> = {
-  Overview: "◫", "Membership review": "▤", "Function assignments": "⚙",
+  Overview: "◫", "Membership review": "▤", "Function assignments": "⚙", "Admin activity": "◷",
   "My membership": "◉", Articles: "▧", Certificates: "◇", Members: "♙",
 };
 
@@ -56,7 +56,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const nav = useMemo(() => {
     const items = [{ label: "Overview", href: "/dashboard" }];
     if (profile?.is_admin || canReview) items.push({ label: "Membership review", href: "/admin" });
-    if (profile?.is_admin) items.push({ label: "Function assignments", href: "/admin/functions" });
+    if (profile?.is_admin) { items.push({ label: "Function assignments", href: "/admin/functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
     if (profile?.role) {
       items.push({ label: "Articles", href: "/dashboard/articles" });
       items.push({ label: "Certificates", href: "/dashboard/certificates" });
