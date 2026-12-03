@@ -4,10 +4,19 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { clearAdminAccessToken, setAdminAccessToken } from "@/lib/auth";
+
+type LoginResponse = {
+  account_type: "admin" | "member";
+  access_token: string;
+  refresh_token?: string;
+  token_type: string;
+  expires_in?: number;
+};
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,37 +24,48 @@ export default function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!supabase) {
-      setError("Sign in is not configured yet.");
+    const apiBase = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiBase) {
+      setError("The sign-in service is not configured yet.");
       return;
     }
     setLoading(true);
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (signInError || !data.session) {
-      setLoading(false);
-      setError(signInError?.message || "Unable to create a sign-in session.");
-      return;
-    }
-
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL;
-      if (!apiBase) throw new Error("The API URL is not configured.");
-      const profileResponse = await fetch(`${apiBase}/membership/me`, {
-        headers: { Authorization: `Bearer ${data.session.access_token}` },
+      // Clear the previous identity before attempting another account.
+      clearAdminAccessToken();
+      await supabase?.auth.signOut();
+
+      const response = await fetch(`${apiBase}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
-      const profile = await profileResponse.json().catch(() => ({}));
-      if (!profileResponse.ok) {
-        throw new Error(profile.detail || "Unable to load your Beacon profile.");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || "Unable to sign in. Check your credentials.");
+
+      const session = result as LoginResponse;
+      if (session.account_type === "admin") {
+        if (!session.access_token) throw new Error("The administrator session could not be created.");
+        setAdminAccessToken(session.access_token);
+        router.replace("/dashboard");
+        return;
       }
 
-      setLoading(false);
-      router.replace("/dashboard");
+      if (!supabase || !session.refresh_token) {
+        throw new Error("The member session could not be established.");
+      }
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+      });
+      if (sessionError) throw new Error(sessionError.message);
+
+      router.replace("/membership/status");
     } catch (err) {
+      clearAdminAccessToken();
+      setError(err instanceof Error ? err.message : "Unable to sign in.");
+    } finally {
       setLoading(false);
-      setError(err instanceof Error ? err.message : "Unable to determine your account access.");
     }
   }
 
@@ -55,11 +75,11 @@ export default function LoginPage() {
         <div className="text-center">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Colombo Beacon</p>
           <h1 className="text-2xl font-semibold">Welcome back</h1>
-          <p className="mt-2 text-sm text-slate-400">Sign in to view your membership application.</p>
+          <p className="mt-2 text-sm text-slate-400">Sign in to your Beacon workspace.</p>
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-200">Email</label>
-          <input className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="mb-2 block text-sm font-medium text-slate-200">Email or admin username</label>
+          <input className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400" type="text" required autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
         </div>
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-200">Password</label>
