@@ -56,7 +56,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const nav = useMemo(() => {
     const items = [{ label: "Overview", href: "/dashboard" }];
     if (profile?.is_admin || canReview) items.push({ label: "Membership review", href: "/admin" });
-    if (profile?.is_admin) items.push({ label: "Function assignments", href: "/admin?tab=functions" });
+    if (profile?.is_admin) items.push({ label: "Function assignments", href: "/admin/functions" });
     if (profile?.role) {
       items.push({ label: "Articles", href: "/dashboard/articles" });
       items.push({ label: "Certificates", href: "/dashboard/certificates" });
