@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { getAccessToken } from "@/lib/auth";
 
 type AuditLog = {
   id: string; actor_name: string; actor_email: string; action: string;
@@ -18,10 +18,10 @@ export default function AdminAuditLogsPage() {
     let active = true;
     async function load() {
       try {
-        const { data } = await supabase!.auth.getSession();
-        if (!data.session) throw new Error("Your session has expired. Please sign in again.");
+        const accessToken = await getAccessToken();
+        if (!accessToken) throw new Error("Your session has expired. Please sign in again.");
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/audit-logs?limit=100`, {
-          headers: { Authorization: `Bearer ${data.session.access_token}` },
+          headers: { Authorization: `Bearer ${accessToken}` },
           cache: "no-store",
         });
         if (!response.ok) throw new Error(response.status === 403 ? "Administrator access is required." : "Could not load audit logs.");
@@ -31,7 +31,7 @@ export default function AdminAuditLogsPage() {
         if (active) setError(e instanceof Error ? e.message : "Could not load audit logs.");
       } finally { if (active) setLoading(false); }
     }
-    if (supabase) void load();
+    void load();
     return () => { active = false; };
   }, []);
 
