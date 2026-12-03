@@ -67,13 +67,6 @@ export default function Navbar() {
                       active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
-                  {active && (
-                    <motion.span
-                      layoutId="beacon-nav-active"
-                      className="absolute bottom-[25px] left-5 right-5 h-[2px] bg-cyan-300"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
                 </Link>
               );
             })}
