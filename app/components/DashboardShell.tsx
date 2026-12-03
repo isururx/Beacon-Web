@@ -52,18 +52,19 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     return () => { alive = false; };
   }, [router]);
 
+  const isAdmin = profile?.account_type === "admin" || profile?.is_admin === true;
+
   const nav = useMemo(() => {
+    // Do not render member-only navigation until the account identity is known.
+    if (!profile) return [];
     const items = [{ label: "Overview", href: "/dashboard" }];
-    if (profile?.is_admin || canReview) items.push({ label: "Membership review", href: "/admin" });
-    if (profile?.is_admin) { items.push({ label: "Function assignments", href: "/admin/functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
-    if (profile?.role || profile?.is_admin) {
-      if (profile.role) { items.push({ label: "Articles", href: "/dashboard/articles" }); items.push({ label: "Certificates", href: "/dashboard/certificates" }); }
-      if (profile.is_admin) items.push({ label: "Members", href: "/dashboard/members" });
-    } else {
-      items.push({ label: "My membership", href: "/membership/status" });
-    }
+    if (isAdmin || canReview) items.push({ label: "Membership review", href: "/admin" });
+    if (isAdmin) { items.push({ label: "Function assignments", href: "/admin/functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
+    if (profile.role) { items.push({ label: "Articles", href: "/dashboard/articles" }); items.push({ label: "Certificates", href: "/dashboard/certificates" }); }
+    if (isAdmin) items.push({ label: "Members", href: "/dashboard/members" });
+    if (!isAdmin && !profile.role) items.push({ label: "My membership", href: "/membership/status" });
     return items;
-  }, [profile, canReview]);
+  }, [profile, canReview, isAdmin]);
 
   async function signOut() {
     await signOutEverywhere();
@@ -83,7 +84,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         </Link>
         <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
         <nav className="flex flex-col gap-1">
-          {nav.map((item) => {
+          {loading && !profile ? <div className="px-3 py-3 text-xs text-slate-500">Loading navigation…</div> : nav.map((item) => {
             const active = pathname === item.href.split("?")[0];
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold transition ${active ? "bg-[#24364c] text-white shadow-inner" : "text-slate-400 hover:bg-white/[0.06] hover:text-white"}`}>
