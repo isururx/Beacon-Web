@@ -13,10 +13,6 @@ const navItems = [
   { name: "History", href: "/history" },
 ];
 
-const authLinks = [
-  { name: "Log in", href: "/login" },
-  { name: "Join Beacon", href: "/register" },
-];
 
 export default function Navbar() {
   const pathname = usePathname();
