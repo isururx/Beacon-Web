@@ -20,16 +20,33 @@ export default function LoginPage() {
       return;
     }
     setLoading(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
-    setLoading(false);
-    if (signInError) {
-      setError(signInError.message);
+    if (signInError || !data.session) {
+      setLoading(false);
+      setError(signInError?.message || "Unable to create a sign-in session.");
       return;
     }
-    router.push("/membership/status");
+
+    try {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL;
+      if (!apiBase) throw new Error("The API URL is not configured.");
+      const profileResponse = await fetch(`${apiBase}/membership/me`, {
+        headers: { Authorization: `Bearer ${data.session.access_token}` },
+      });
+      const profile = await profileResponse.json().catch(() => ({}));
+      if (!profileResponse.ok) {
+        throw new Error(profile.detail || "Unable to load your Beacon profile.");
+      }
+
+      setLoading(false);
+      router.replace(profile.is_admin ? "/admin" : "/membership/status");
+    } catch (err) {
+      setLoading(false);
+      setError(err instanceof Error ? err.message : "Unable to determine your account access.");
+    }
   }
 
   return (
