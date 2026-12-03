@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getAccessToken } from "@/lib/auth";
 
 type AuditLog = {
-  id: string; actor_name: string; actor_email: string; action: string;
+  id: string; actor_name: string; actor_email: string | null; action: string;
   target_type: string; target_id: string | null; details: Record<string, unknown>;
   created_at: string;
 };
