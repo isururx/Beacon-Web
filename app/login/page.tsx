@@ -1,0 +1,57 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!supabase) {
+      setError("Sign in is not configured yet.");
+      return;
+    }
+    setLoading(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading(false);
+    if (signInError) {
+      setError(signInError.message);
+      return;
+    }
+    router.push("/membership/status");
+  }
+
+  return (
+    <main className="flex min-h-[80vh] items-center justify-center bg-[#020817] px-5 py-16 text-white">
+      <form onSubmit={handleSubmit} className="w-full max-w-md space-y-5 rounded-3xl border border-white/10 bg-white/[0.04] p-8">
+        <div className="text-center">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Colombo Beacon</p>
+          <h1 className="text-2xl font-semibold">Welcome back</h1>
+          <p className="mt-2 text-sm text-slate-400">Sign in to view your membership application.</p>
+        </div>
+        <div>
+          <label className="mb-2 block text-sm font-medium text-slate-200">Email</label>
+          <input className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div>
+          <label className="mb-2 block text-sm font-medium text-slate-200">Password</label>
+          <input className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
+        <button disabled={loading} className="w-full rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-60">{loading ? "Signing in..." : "Sign in"}</button>
+        <p className="text-center text-sm text-slate-400">New to Beacon? <Link href="/register" className="font-medium text-blue-300 hover:text-blue-200">Create an account</Link></p>
+      </form>
+    </main>
+  );
+}
