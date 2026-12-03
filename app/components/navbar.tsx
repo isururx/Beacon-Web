@@ -13,7 +13,6 @@ const navItems = [
   { name: "History", href: "/history" },
 ];
 
-
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -22,26 +21,33 @@ export default function Navbar() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <nav className="relative border-b border-white/[0.08] bg-[#071A33]/95 text-white backdrop-blur-xl">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/40 to-transparent" />
+    <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-5 sm:pt-4">
+      <nav className="relative mx-auto max-w-7xl rounded-2xl border border-white/[0.10] bg-[#071A33]/90 text-white shadow-[0_12px_45px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
+        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/60 to-transparent" />
 
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 md:px-8 lg:px-12">
+        <div className="flex min-h-[76px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-7">
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
             aria-label="Colombo Beacon home"
-            className="group flex shrink-0 flex-col leading-none"
+            className="group flex shrink-0 items-center gap-3"
           >
-            <span className="text-[13px] font-semibold tracking-[0.18em] text-white transition-colors duration-300 group-hover:text-blue-200 md:text-sm">
-              COLOMBO
+            <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-sky-300/25 bg-gradient-to-br from-sky-300/20 to-blue-500/10 shadow-inner shadow-sky-200/10">
+              <span className="absolute h-6 w-6 rounded-full border border-sky-300/60" />
+              <span className="absolute h-3 w-3 rounded-full bg-sky-300 shadow-[0_0_14px_rgba(125,211,252,0.8)]" />
+              <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-white/80" />
             </span>
-            <span className="mt-1 text-[9px] font-medium tracking-[0.42em] text-blue-300/70 transition-colors duration-300 group-hover:text-blue-300">
-              BEACON
+            <span className="flex flex-col leading-none">
+              <span className="text-[13px] font-bold tracking-[0.17em] text-white transition-colors group-hover:text-sky-100 sm:text-sm">
+                COLOMBO
+              </span>
+              <span className="mt-1.5 text-[9px] font-semibold tracking-[0.38em] text-sky-300/75">
+                BEACON
+              </span>
             </span>
           </Link>
 
-          <div className="hidden h-full items-center gap-1 md:flex">
+          <div className="hidden items-center rounded-xl border border-white/[0.06] bg-black/10 p-1 md:flex">
             {navItems.map((item) => {
               const active = isActive(item.href);
 
@@ -50,23 +56,18 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className="relative flex h-full items-center px-3 lg:px-4"
+                  className={`relative rounded-lg px-3.5 py-2.5 text-[12px] font-medium transition-all duration-200 lg:px-4 ${
+                    active
+                      ? "bg-sky-300/10 text-sky-200 shadow-[inset_0_0_0_1px_rgba(125,211,252,0.12)]"
+                      : "text-slate-300/70 hover:bg-white/[0.06] hover:text-white"
+                  }`}
                 >
-                  <motion.span
-                    whileHover={{ y: -1 }}
-                    transition={{ duration: 0.2 }}
-                    className={`relative z-10 text-[12px] font-medium transition-colors duration-300 ${
-                      active ? "text-blue-200" : "text-white/55 hover:text-white"
-                    }`}
-                  >
-                    {item.name}
-                  </motion.span>
-
+                  {item.name}
                   {active && (
                     <motion.span
-                      layoutId="navbar-active"
+                      layoutId="navbar-active-dot"
+                      className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.9)]"
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                      className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.7)]"
                     />
                   )}
                 </Link>
@@ -74,18 +75,19 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden shrink-0 items-center gap-2 md:flex">
             <Link
               href="/login"
-              className="rounded-sm px-4 py-2 text-xs font-semibold text-white/75 transition-colors hover:text-white"
+              className="rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
             >
               Log in
             </Link>
             <Link
               href="/register"
-              className="rounded-sm border border-blue-300/40 bg-blue-400 px-4 py-2.5 text-xs font-semibold tracking-wide text-[#06172d] shadow-[0_0_22px_rgba(96,165,250,0.14)] transition-all duration-300 hover:border-blue-200 hover:bg-blue-300 hover:shadow-[0_0_28px_rgba(96,165,250,0.28)]"
+              className="group inline-flex items-center gap-2 rounded-xl border border-sky-200/30 bg-gradient-to-r from-sky-300 to-blue-400 px-4 py-2.5 text-xs font-bold text-[#06172d] shadow-[0_5px_18px_rgba(56,189,248,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-100 hover:from-sky-200 hover:to-blue-300 hover:shadow-[0_8px_24px_rgba(56,189,248,0.25)]"
             >
               Join Beacon
+              <span aria-hidden="true" className="text-sm transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
           </div>
 
@@ -95,33 +97,13 @@ export default function Navbar() {
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isOpen}
             aria-controls="mobile-navigation"
-            className="flex h-10 w-10 items-center justify-center rounded-sm border border-white/10 bg-white/[0.03] text-white/80 transition hover:border-blue-400/30 hover:bg-blue-400/[0.06] md:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-sky-300/30 hover:bg-sky-300/10 md:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isOpen ? (
-                <motion.span
-                  key="close"
-                  initial={{ opacity: 0, rotate: -90 }}
-                  animate={{ opacity: 1, rotate: 0 }}
-                  exit={{ opacity: 0, rotate: 90 }}
-                  transition={{ duration: 0.2 }}
-                  aria-hidden="true"
-                  className="text-sm"
-                >
-                  ✕
-                </motion.span>
+                <motion.span key="close" initial={{ opacity: 0, rotate: -90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 90 }} transition={{ duration: 0.16 }} aria-hidden="true">✕</motion.span>
               ) : (
-                <motion.span
-                  key="menu"
-                  initial={{ opacity: 0, rotate: 90 }}
-                  animate={{ opacity: 1, rotate: 0 }}
-                  exit={{ opacity: 0, rotate: -90 }}
-                  transition={{ duration: 0.2 }}
-                  aria-hidden="true"
-                  className="text-sm"
-                >
-                  ☰
-                </motion.span>
+                <motion.span key="menu" initial={{ opacity: 0, rotate: 90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -90 }} transition={{ duration: 0.16 }} aria-hidden="true">☰</motion.span>
               )}
             </AnimatePresence>
           </button>
@@ -134,53 +116,53 @@ export default function Navbar() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden border-t border-white/[0.07] md:hidden"
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden md:hidden"
             >
-              <div className="mx-auto max-w-7xl px-5 py-3">
-                <div className="flex flex-col">
+              <div className="mx-3 mb-3 rounded-xl border border-white/[0.07] bg-[#041329]/70 p-3">
+                <div className="grid grid-cols-2 gap-2">
                   {navItems.map((item, index) => {
                     const active = isActive(item.href);
 
                     return (
                       <motion.div
                         key={item.href}
-                        initial={{ opacity: 0, x: -15 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.25, delay: index * 0.04 }}
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18, delay: index * 0.035 }}
                       >
                         <Link
                           href={item.href}
                           onClick={() => setIsOpen(false)}
                           aria-current={active ? "page" : undefined}
-                          className={`flex items-center justify-between border-b border-white/[0.05] px-1 py-4 text-sm font-medium transition-colors ${
-                            active ? "text-blue-200" : "text-white/60 hover:text-white"
+                          className={`flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors ${
+                            active
+                              ? "bg-sky-300/10 text-sky-200"
+                              : "text-slate-300 hover:bg-white/[0.05] hover:text-white"
                           }`}
                         >
                           {item.name}
-                          <span className={active ? "text-blue-300" : "text-white/20"} aria-hidden="true">
-                            →
-                          </span>
+                          {active && <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />}
                         </Link>
                       </motion.div>
                     );
                   })}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 py-4">
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-3">
                   <Link
                     href="/login"
                     onClick={() => setIsOpen(false)}
-                    className="flex min-h-11 items-center justify-center rounded-sm border border-white/15 px-4 text-sm font-semibold text-white transition-colors hover:border-blue-300/50 hover:bg-white/[0.04]"
+                    className="flex min-h-11 items-center justify-center rounded-lg border border-white/10 px-4 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.05]"
                   >
                     Log in
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setIsOpen(false)}
-                    className="flex min-h-11 items-center justify-center rounded-sm bg-blue-400 px-4 text-sm font-semibold text-[#06172d] transition-colors hover:bg-blue-300"
+                    className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-300 to-blue-400 px-4 text-sm font-bold text-[#06172d] transition hover:brightness-105"
                   >
-                    Join Beacon
+                    Join Beacon <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
