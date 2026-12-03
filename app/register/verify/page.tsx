@@ -24,7 +24,7 @@ export default function VerifyRegistrationPage() {
       if (error || !data.session) {
         if (active) {
           setState("error");
-          setMessage("We could not verify your session. Please sign in and contact the Beacon team if this continues.");
+          setMessage("We could not verify your session. Please sign in to resume your application.");
         }
         return;
       }
@@ -39,6 +39,18 @@ export default function VerifyRegistrationPage() {
         return;
       }
 
+      const payload = {
+        name_with_initials: metadata.name_with_initials,
+        first_name: metadata.first_name,
+        middle_name: metadata.middle_name ?? null,
+        last_name: metadata.last_name,
+        phone: metadata.mobile,
+        student_id: metadata.student_id,
+        faculty: metadata.faculty,
+        academic_year: metadata.academic_year,
+        motivation: metadata.motivation ?? null,
+      };
+
       try {
         const response = await fetch(`${apiBase}/membership/applications/me`, {
           method: "POST",
@@ -46,14 +58,7 @@ export default function VerifyRegistrationPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${data.session.access_token}`,
           },
-          body: JSON.stringify({
-            full_name: metadata.full_name,
-            phone: metadata.phone || null,
-            student_id: metadata.student_id,
-            faculty: metadata.faculty,
-            academic_year: metadata.academic_year,
-            motivation: metadata.motivation,
-          }),
+          body: JSON.stringify(payload),
         });
         const result = await response.json();
         if (!response.ok) {
@@ -66,7 +71,7 @@ export default function VerifyRegistrationPage() {
       } catch (err) {
         if (active) {
           setState("error");
-          setMessage(err instanceof Error ? err.message : "Something went wrong while submitting your application.");
+          setMessage(err instanceof Error ? err.message : "Something went wrong while submitting your application. Sign in to try again.");
         }
       }
     }
@@ -88,7 +93,7 @@ export default function VerifyRegistrationPage() {
         {state === "success" ? (
           <Link href="/membership/status" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">View application status</Link>
         ) : state === "error" ? (
-          <Link href="/login" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">Go to sign in</Link>
+          <Link href="/login" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">Sign in / Resume application</Link>
         ) : null}
       </div>
     </main>
