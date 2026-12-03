@@ -42,7 +42,7 @@ export default function LoginPage() {
       }
 
       setLoading(false);
-      router.replace(profile.is_admin ? "/admin" : "/membership/status");
+      router.replace("/dashboard");
     } catch (err) {
       setLoading(false);
       setError(err instanceof Error ? err.message : "Unable to determine your account access.");
