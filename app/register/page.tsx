@@ -41,7 +41,7 @@ const passwordRules = [
   { label: "At least 8 characters", test: (value: string) => value.length >= 8 },
   { label: "One uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
   { label: "One lowercase letter", test: (value: string) => /[a-z]/.test(value) },
-  { label: "One number", test: (value: string) => /\\d/.test(value) },
+  { label: "One number", test: (value: string) => /\d/.test(value) },
   { label: "One special character", test: (value: string) => /[^A-Za-z0-9]/.test(value) },
 ];
 
@@ -57,8 +57,8 @@ export default function RegisterPage() {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  const mobileDigits = form.mobile.replace(/\\D/g, "");
-  const mobileIsValid = /^\\d{9}$/.test(mobileDigits);
+  const mobileDigits = form.mobile.replace(/\D/g, "");
+  const mobileIsValid = /^\d{9}$/.test(mobileDigits);
   const passwordIsValid = passwordRules.every((rule) => rule.test(form.password));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -160,7 +160,7 @@ export default function RegisterPage() {
                 <label className={labelClass} htmlFor="mobile">Mobile number *</label>
                 <div className="flex">
                   <span className="inline-flex items-center rounded-l-xl border border-r-0 border-white/10 bg-slate-900 px-4 text-sm text-slate-300">+94</span>
-                  <input id="mobile" className={`${inputClass} rounded-l-none`} required type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={9} value={mobileDigits} onChange={(e) => update("mobile", e.target.value.replace(/\\D/g, "").slice(0, 9))} placeholder="771234567" />
+                  <input id="mobile" className={`${inputClass} rounded-l-none`} required type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={9} value={mobileDigits} onChange={(e) => update("mobile", e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder="771234567" />
                 </div>
                 <p className="mt-1 text-xs text-slate-500">Sri Lankan mobile number only. Enter 9 digits after +94.</p>
               </div>
