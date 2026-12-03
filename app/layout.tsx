@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Navbar from "./components/navbar";
+import AppChrome from "./components/AppChrome";
 import { Manrope } from "next/font/google";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-navbar", display: "swap" });
@@ -18,7 +18,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={manrope.variable}>
-        <Navbar />
+        <AppChrome />
         {children}
       </body>
     </html>
