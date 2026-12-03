@@ -85,9 +85,11 @@ export default function VerifyRegistrationPage() {
           {state === "loading" ? "Finishing registration" : state === "success" ? "Application submitted" : "Registration needs attention"}
         </h1>
         <p className="mt-4 text-sm leading-6 text-slate-400">{message}</p>
-        {state !== "loading" && (
-          <Link href="/" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">Back to home</Link>
-        )}
+        {state === "success" ? (
+          <Link href="/membership/status" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">View application status</Link>
+        ) : state === "error" ? (
+          <Link href="/login" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">Go to sign in</Link>
+        ) : null}
       </div>
     </main>
   );
