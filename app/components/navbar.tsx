@@ -79,22 +79,26 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-5 lg:flex">
+          <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
             <Link
               href="/login"
-              className="group inline-flex items-center gap-2 text-[13px] font-semibold text-slate-300 transition hover:text-white"
+              className="group inline-flex h-[48px] items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.04] py-1 pl-1.5 pr-5 text-[12px] font-bold tracking-wide text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-300 hover:border-cyan-200/60 hover:bg-cyan-200/[0.08] hover:text-white"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cyan-200 transition group-hover:border-cyan-300/60 group-hover:bg-cyan-300/10">
-                ↗
+              <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-white/[0.08] text-cyan-200 transition-colors group-hover:bg-cyan-200/15" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" className="h-[17px] w-[17px]" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M20 21a8 8 0 0 0-16 0" strokeLinecap="round" />
+                  <circle cx="12" cy="8" r="4" />
+                </svg>
               </span>
-              Member login
+              Sign in
             </Link>
             <Link
               href="/register"
-              className="group relative inline-flex h-[46px] items-center gap-4 overflow-hidden bg-cyan-300 px-5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#06172b] transition duration-300 hover:bg-white"
+              className="group relative inline-flex h-[48px] items-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-blue-400 px-6 text-[12px] font-extrabold tracking-wide text-[#06172b] shadow-[0_8px_24px_rgba(34,211,238,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(34,211,238,0.32)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200"
             >
-              <span className="relative z-10">Join the community</span>
-              <span className="relative z-10 text-lg transition-transform duration-300 group-hover:translate-x-1">↗</span>
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              <span className="relative z-10">Become a member</span>
+              <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full bg-[#06172b]/10 text-base transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-[#06172b]/15" aria-hidden="true">↗</span>
             </Link>
           </div>
 
@@ -154,20 +158,24 @@ export default function Navbar() {
                   );
                 })}
               </div>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-6 grid grid-cols-2 gap-2.5">
                 <Link
                   href="/login"
                   onClick={closeMenu}
-                  className="flex h-12 items-center justify-center border border-white/20 text-sm font-semibold text-white transition hover:border-cyan-300/60"
+                  className="flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] text-[12px] font-bold text-slate-100 transition hover:border-cyan-200/60 hover:bg-cyan-200/[0.08]"
                 >
-                  Member login
+                  <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-cyan-200" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0" strokeLinecap="round" />
+                    <circle cx="12" cy="8" r="4" />
+                  </svg>
+                  Sign in
                 </Link>
                 <Link
                   href="/register"
                   onClick={closeMenu}
-                  className="flex h-12 items-center justify-center gap-3 bg-cyan-300 text-sm font-extrabold text-[#06172b] transition hover:bg-white"
+                  className="flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-blue-400 px-3 text-[12px] font-extrabold text-[#06172b] shadow-[0_6px_20px_rgba(34,211,238,0.16)] transition hover:brightness-110"
                 >
-                  Become a member <span aria-hidden="true">↗</span>
+                  Join Beacon <span aria-hidden="true">↗</span>
                 </Link>
               </div>
               <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.25em] text-slate-500">
