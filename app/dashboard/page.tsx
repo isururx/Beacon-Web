@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { getAccessToken } from "@/lib/auth";
 
-type Profile = { full_name: string; role: string | null; is_admin: boolean };
+type Profile = { full_name: string; role: string | null; is_admin: boolean; account_type: "admin" | "member" };
 type Application = { id: string; name_with_initials: string; email: string; faculty: string; submitted_at: string };
 
 function StatCard({ label, value, note, tone }: { label: string; value: string; note: string; tone: string }) {
@@ -23,11 +23,11 @@ export default function DashboardPage() {
     let alive = true;
     async function load() {
       try {
-        const { data } = await supabase!.auth.getSession();
-        if (!data.session) return;
+        const accessToken = await getAccessToken();
+        if (!accessToken) return;
         const base = process.env.NEXT_PUBLIC_API_URL!;
-        const headers = { Authorization: `Bearer ${data.session.access_token}` };
-        const me = await fetch(`${base}/membership/me`, { headers });
+        const headers = { Authorization: `Bearer ${accessToken}` };
+        const me = await fetch(`${base}/auth/me`, { headers });
         if (!me.ok) throw new Error("Unable to load profile");
         const user = await me.json() as Profile;
         if (!alive) return;
@@ -42,7 +42,7 @@ export default function DashboardPage() {
       } catch { /* The shell handles authentication and access failures. */ }
       finally { if (alive) setLoading(false); }
     }
-    if (supabase) void load();
+    void load();
     return () => { alive = false; };
   }, []);
 
