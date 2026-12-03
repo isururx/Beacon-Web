@@ -84,6 +84,10 @@ export default function AdminPage() {
   }, [api]);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "functions") setTab("functions");
+  }, []);
+
+  useEffect(() => {
     let active = true;
     async function initialise() {
       try {
