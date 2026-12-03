@@ -30,3 +30,7 @@ body {
 
   color: white;
 }
+
+.navbar-font {
+  font-family: var(--font-navbar), Arial, sans-serif;
+}
