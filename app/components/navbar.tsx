@@ -23,7 +23,7 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <header className="relative z-50 w-full bg-[#06172b] text-white">
+    <header className="relative z-50 w-full bg-[#06172b] font-sans text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent" />
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="flex min-h-[68px] items-center justify-between gap-5 lg:min-h-[78px]">
