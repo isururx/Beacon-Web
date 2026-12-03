@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { getAccessToken } from "@/lib/auth";
 
 type Applicant = {
   id: string;
@@ -91,14 +91,10 @@ export default function AdminPage() {
     let active = true;
     async function initialise() {
       try {
-        if (!supabase) throw new Error("Authentication is not configured.");
-        const { data, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError || !data.session) {
-          window.location.href = "/login";
-          return;
-        }
+        const accessToken = await getAccessToken();
+        if (!accessToken) { window.location.href = "/login"; return; }
         if (!active) return;
-        setToken(data.session.access_token);
+        setToken(accessToken);
       } catch (err) {
         if (active) { setError(err instanceof Error ? err.message : "Unable to load admin portal."); setLoading(false); }
       }
