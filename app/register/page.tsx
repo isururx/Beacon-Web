@@ -83,7 +83,7 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email: form.email.trim().toLowerCase(),
       password: form.password,
       options: {
@@ -102,6 +102,13 @@ export default function RegisterPage() {
       },
     });
     setLoading(false);
+
+    // Supabase may return an empty identities array for an existing unconfirmed email.
+    // Do not show a false success: offer a resend or an email change instead.
+    if (!signUpError && signUpData.user && (signUpData.user.identities?.length ?? 0) === 0) {
+      router.push(`/register/recovery?email=${encodeURIComponent(form.email.trim().toLowerCase())}`);
+      return;
+    }
 
     if (signUpError) {
       const message = /already registered|already exists|user already/i.test(signUpError.message)
