@@ -89,35 +89,24 @@ export default function MembershipStatusPage() {
     return () => { active = false; };
   }, []);
 
-  async function signOut() {
-    await supabase?.auth.signOut();
-    window.location.href = "/";
-  }
-
   return (
-    <main className="min-h-[80vh] bg-[#020817] px-5 py-16 text-white">
+    <main className="min-h-[80vh] bg-transparent px-0 py-0 text-slate-900">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Colombo Beacon</p>
-            <h1 className="mt-2 text-2xl font-semibold">Membership status</h1>
-          </div>
-          <button onClick={signOut} className="rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-300 hover:bg-white/5">Sign out</button>
-        </div>
-        <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-7">
-          {loading ? <p className="text-sm text-slate-400">Loading your application...</p> :
+        <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Your account</p><h1 className="mt-2 text-2xl font-extrabold text-slate-900">Membership status</h1><p className="mt-2 text-sm text-slate-500">Track the progress of your Colombo Beacon membership application.</p></div>
+        <section className="rounded-3xl border border-slate-200 bg-white p-7">
+          {loading ? <p className="text-sm text-slate-500">Loading your application...</p> :
             error ? <div><p className="text-sm text-red-200">{error}</p><Link href="/register" className="mt-5 inline-block text-sm text-blue-300">Submit an application</Link></div> :
             application ? <>
-              <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${application.status === "approved" ? "bg-emerald-400/10 text-emerald-300" : application.status === "rejected" ? "bg-red-400/10 text-red-300" : application.status === "withdrawn" ? "bg-slate-400/10 text-slate-300" : "bg-amber-400/10 text-amber-200"}`}>{application.status.toUpperCase()}</span>
+              <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${application.status === "approved" ? "bg-emerald-400/10 text-emerald-300" : application.status === "rejected" ? "bg-red-400/10 text-red-300" : application.status === "withdrawn" ? "bg-slate-400/10 text-slate-600" : "bg-amber-400/10 text-amber-200"}`}>{application.status.toUpperCase()}</span>
               <h2 className="mt-5 text-xl font-semibold">{statusCopy[application.status].title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-400">{statusCopy[application.status].description}</p>
-              <dl className="mt-7 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2">
+              <p className="mt-2 text-sm leading-6 text-slate-500">{statusCopy[application.status].description}</p>
+              <dl className="mt-7 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2">
                 <div><dt className="text-xs text-slate-500">Student ID</dt><dd className="mt-1 text-sm">{application.student_id}</dd></div>
                 <div><dt className="text-xs text-slate-500">Faculty</dt><dd className="mt-1 text-sm">{application.faculty}</dd></div>
                 <div><dt className="text-xs text-slate-500">Academic year</dt><dd className="mt-1 text-sm">{application.academic_year}</dd></div>
                 <div><dt className="text-xs text-slate-500">Submitted</dt><dd className="mt-1 text-sm">{new Date(application.submitted_at).toLocaleDateString()}</dd></div>
               </dl>
-              {application.review_note && <div className="mt-6 rounded-xl bg-white/5 p-4"><p className="text-xs font-medium text-slate-400">Review note</p><p className="mt-2 text-sm">{application.review_note}</p></div>}
+              {application.review_note && <div className="mt-6 rounded-xl bg-slate-50 p-4"><p className="text-xs font-medium text-slate-500">Review note</p><p className="mt-2 text-sm">{application.review_note}</p></div>}
             </> : null}
         </section>
       </div>
