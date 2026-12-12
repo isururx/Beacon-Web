@@ -107,13 +107,16 @@ export default function AdminPage() {
     if (!token) return;
     let active = true;
     async function load() {
-      try {
-        await Promise.allSettled([loadApplications(), loadFunctionData()]);
-      } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : "Unable to load admin data.");
-      } finally {
-        if (active) setLoading(false);
-      }
+      const results = await Promise.allSettled([loadApplications(), loadFunctionData()]);
+      if (!active) return;
+
+      const failures = results
+        .filter((result): result is PromiseRejectedResult => result.status === "rejected")
+        .map((result) => result.reason instanceof Error ? result.reason.message : "Unable to load admin data.");
+
+      if (failures.length) setError(failures.join(" · "));
+      else setError("");
+      setLoading(false);
     }
     void load();
     return () => { active = false; };

@@ -104,10 +104,11 @@ export default function RegisterPage() {
     setLoading(false);
 
     if (signUpError) {
-      const message = /already registered|already exists|user already/i.test(signUpError.message)
-        ? "An account with this email already exists. Please log in instead."
-        : signUpError.message;
-      setError(message);
+      if (/already registered|already exists|user already/i.test(signUpError.message)) {
+        router.push(`/register/recovery?email=${encodeURIComponent(form.email.trim().toLowerCase())}`);
+        return;
+      }
+      setError(signUpError.message);
       return;
     }
     router.push("/register/check-email");
