@@ -28,20 +28,47 @@ export default function TournamentOverview({
           role="status"
           initial={{ opacity: 1 }}
           animate={{ opacity: [1, 1, 0] }}
-          transition={{ duration: 2.3, times: [0, 0.72, 1], ease: "easeInOut" }}
-          className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#020817]"
+          transition={{ duration: 3.15, times: [0, 0.86, 1], ease: "easeInOut" }}
+          className="pointer-events-none fixed inset-0 z-[100] isolate flex items-center justify-center overflow-hidden bg-[#030914]"
         >
-          <motion.div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(30,105,220,0.28),transparent_58%)]" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1.25, opacity: [0, 1, 0.65] }} transition={{ duration: 1.8, ease: "easeOut" }} />
-          <motion.div aria-hidden="true" className="absolute left-[-15%] top-0 h-full w-[38%] origin-top -rotate-[24deg] bg-gradient-to-b from-cyan-200/25 via-blue-500/10 to-transparent blur-2xl" initial={{ x: "-35vw", opacity: 0 }} animate={{ x: "75vw", opacity: [0, 1, 0.35] }} transition={{ duration: 1.65, ease: "easeInOut" }} />
-          <motion.div aria-hidden="true" className="absolute right-[-15%] top-0 h-full w-[38%] origin-top rotate-[24deg] bg-gradient-to-b from-blue-200/25 via-cyan-500/10 to-transparent blur-2xl" initial={{ x: "35vw", opacity: 0 }} animate={{ x: "-75vw", opacity: [0, 1, 0.35] }} transition={{ duration: 1.65, ease: "easeInOut" }} />
-          <div className="relative z-10 flex flex-col items-center px-5 text-center">
-            <motion.div initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} className="mb-4 h-px w-32 bg-gradient-to-r from-transparent via-cyan-300 to-transparent sm:w-52" />
-            <motion.p initial={{ opacity: 0, y: 14, letterSpacing: "0.7em" }} animate={{ opacity: 1, y: 0, letterSpacing: "0.32em" }} transition={{ duration: 0.65, delay: 0.12 }} className="text-[9px] font-semibold uppercase text-cyan-200/80 sm:text-xs">University of Colombo · Freshers Championship</motion.p>
-            <motion.h2 initial={{ opacity: 0, y: 42, scale: 0.82, skewX: -8 }} animate={{ opacity: 1, y: 0, scale: 1, skewX: 0 }} transition={{ type: "spring", stiffness: 115, damping: 13, delay: 0.18 }} className="sports-font mt-2 text-[clamp(4.5rem,17vw,11rem)] font-bold leading-[0.78] tracking-wide text-transparent [background:linear-gradient(180deg,#ffffff_5%,#b9e7ff_48%,#3989e8_100%)] bg-clip-text drop-shadow-[0_0_32px_rgba(56,189,248,0.42)]">GAME ON</motion.h2>
-            <motion.div initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.55 }} className="mt-5 h-[3px] w-40 origin-center bg-gradient-to-r from-blue-500 via-cyan-300 to-blue-500 shadow-[0_0_18px_rgba(34,211,238,0.8)] sm:w-64" />
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0, 0.85, 0.85] }} transition={{ duration: 1.1, delay: 0.7 }} className="mt-4 text-[9px] font-medium uppercase tracking-[0.42em] text-white/55 sm:text-[10px]">The competition starts now</motion.p>
+          {/* Stadium atmosphere: restrained beams, bright centre and subtle pitch lines */}
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(12,91,190,0.34)_0%,rgba(3,9,20,0.96)_62%)]" />
+          <div aria-hidden="true" className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(125,211,252,0.25)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.25)_1px,transparent_1px)] [background-size:54px_54px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+          <motion.div aria-hidden="true" className="absolute -top-1/3 left-[12%] h-[150%] w-28 rotate-[24deg] bg-gradient-to-b from-cyan-100/30 via-cyan-300/5 to-transparent blur-2xl" initial={{ x: "-30vw", opacity: 0 }} animate={{ x: "32vw", opacity: [0, 0.8, 0.2] }} transition={{ duration: 2.1, ease: "easeInOut" }} />
+          <motion.div aria-hidden="true" className="absolute -top-1/3 right-[12%] h-[150%] w-28 -rotate-[24deg] bg-gradient-to-b from-blue-100/30 via-blue-300/5 to-transparent blur-2xl" initial={{ x: "30vw", opacity: 0 }} animate={{ x: "-32vw", opacity: [0, 0.8, 0.2] }} transition={{ duration: 2.1, ease: "easeInOut" }} />
+
+          <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-5 text-center">
+            <motion.div initial={{ opacity: 0, y: -12, scaleX: 0.5 }} animate={{ opacity: 1, y: 0, scaleX: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mb-5 flex items-center gap-3">
+              <span className="h-px w-8 bg-cyan-300 sm:w-16" />
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-cyan-100 sm:text-xs">University of Colombo</span>
+              <span className="h-px w-8 bg-cyan-300 sm:w-16" />
+            </motion.div>
+
+            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.12 }} className="text-xs font-bold uppercase tracking-[0.38em] text-white/90 sm:text-sm">
+              Freshers Championship
+            </motion.p>
+
+            <div className="relative my-2 w-full">
+              <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.65, delay: 0.25, ease: "easeOut" }} className="absolute left-1/2 top-1/2 h-[72%] w-[110%] -translate-x-1/2 -translate-y-1/2 -skew-x-12 border-y border-cyan-300/30 bg-blue-500/[0.07]" />
+              <motion.h2
+                initial={{ opacity: 0, y: 55, scale: 0.78, skewX: -9 }}
+                animate={{ opacity: 1, y: 0, scale: 1, skewX: 0 }}
+                transition={{ type: "spring", stiffness: 105, damping: 14, delay: 0.2 }}
+                className="sports-font relative z-10 whitespace-nowrap text-[clamp(5.2rem,19vw,13rem)] font-bold leading-[0.86] tracking-[0.015em] text-white [text-shadow:0_4px_0_#124b91,0_9px_0_#082b58,0_0_28px_rgba(56,189,248,0.85),0_0_70px_rgba(37,99,235,0.55)]"
+              >
+                GAME ON
+              </motion.h2>
+              <motion.div aria-hidden="true" initial={{ x: "-65%", opacity: 0 }} animate={{ x: "65%", opacity: [0, 1, 0] }} transition={{ duration: 0.9, delay: 0.7, ease: "easeInOut" }} className="absolute left-0 top-1/2 z-20 h-1/2 w-1/3 -translate-y-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent blur-md" />
+            </div>
+
+            <motion.div initial={{ width: 0, opacity: 0 }} animate={{ width: "min(72vw, 420px)", opacity: 1 }} transition={{ duration: 0.65, delay: 0.58 }} className="h-1 rounded-full bg-gradient-to-r from-blue-600 via-cyan-300 to-blue-600 shadow-[0_0_22px_rgba(34,211,238,0.8)]" />
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.82 }} className="mt-5 text-[10px] font-bold uppercase tracking-[0.32em] text-cyan-100 sm:text-xs">
+              The competition starts now
+            </motion.p>
+            <motion.div aria-hidden="true" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: [0, 0.7, 0], scale: [0.7, 1.15, 1.35] }} transition={{ duration: 1.5, delay: 0.55 }} className="absolute left-1/2 top-1/2 -z-10 aspect-square w-[min(80vw,620px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/20" />
           </div>
-          <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: [0, 1, 1.12] }} transition={{ duration: 1.1, delay: 0.35, ease: "easeOut" }} className="absolute bottom-0 left-0 h-1 w-full origin-left bg-gradient-to-r from-blue-600 via-cyan-300 to-blue-600" />
+
+          <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }} className="absolute bottom-0 left-0 h-1 w-full origin-left bg-gradient-to-r from-blue-700 via-cyan-300 to-blue-700 shadow-[0_0_18px_rgba(34,211,238,0.7)]" />
         </motion.div>
       )}
 
