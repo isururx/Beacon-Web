@@ -1,7 +1,6 @@
 import TournamentOverview from "./TournamentOverview";
 import RecentMatches from "./RecentMatches";
 import UpcomingMatches from "./UpcomingMatches";
-import RecentLiveFeeds from "./LiveUpdates";
 import LiveUpdates from "./LiveUpdates";
 import { tournament } from "../data/sports";
 
@@ -18,10 +17,6 @@ export default function SportsPage() {
 
       <UpcomingMatches
         matches={tournament.upcomingMatches}
-      />
-
-      <RecentLiveFeeds
-        feeds={tournament.liveFeeds}
       />
 
       <LiveUpdates
