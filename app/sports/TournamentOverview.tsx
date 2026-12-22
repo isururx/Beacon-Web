@@ -18,7 +18,11 @@ export default function TournamentOverview({
           AMBIENT BACKGROUND
       ========================================================= */}
 
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-blue-500/[0.07] blur-[140px]" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <motion.div aria-hidden="true" className="absolute -left-40 top-20 h-80 w-80 rounded-full bg-blue-500/[0.10] blur-[120px]" animate={{ x: [0, 90, 0], y: [0, 50, 0], scale: [0.9, 1.15, 0.9] }} transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div aria-hidden="true" className="absolute -right-40 top-48 h-96 w-96 rounded-full bg-cyan-400/[0.07] blur-[130px]" animate={{ x: [0, -80, 0], y: [0, -45, 0], scale: [1, 1.2, 1] }} transition={{ duration: 19, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-300/30 to-transparent" animate={{ opacity: [0.15, 0.7, 0.15], scaleX: [0.6, 1, 0.6] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
+      </div>
 
       <div className="relative mx-auto max-w-7xl">
         {/* =======================================================
@@ -179,13 +183,10 @@ export default function TournamentOverview({
             MAIN TOURNAMENT OVERVIEW
         ======================================================= */}
 
-        <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-          {/* Podium — LEFT */}
+        <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <TopFivePodium standings={tournament.standings} />
-
-          {/* Faculty Table — RIGHT */}
           <FacultyPointsTable standings={tournament.standings} />
-        </div>
+        </motion.div>
       </div>
     </section>
   );
