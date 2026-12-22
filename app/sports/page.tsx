@@ -5,7 +5,7 @@ import LiveUpdates from "./LiveUpdates";
 import type { FacultyStanding, Tournament } from "../data/sports";
 
 type ApiStanding = { id: string; faculty_key: string; faculty_name: string; short_name: string; logo: string; men_points: number; women_points: number };
-type ApiMatch = { id: string; sport: string; category: "men" | "women"; faculty_a: string; faculty_b: string; score_a: string | null; score_b: string | null; match_date: string; venue: string; status: string; notes: string | null };
+type ApiMatch = { id: string; sport: string; category: string | null; faculty_a: string | null; faculty_b: string | null; score_a: string | null; score_b: string | null; faculty_points: { faculty_id: string; faculty_name: string; men_points: number; women_points: number }[] | null; match_date: string; venue: string; status: string; notes: string | null };
 type ApiLiveUpdate = { id: string; sport: string; title: string; description: string; venue: string; score_home: string | null; score_away: string | null; status: "live" | "update"; published_at: string };
 
 async function getSportsData() {
