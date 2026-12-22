@@ -49,7 +49,7 @@ export default function LiveUpdates({
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-50" />
 
-              <span className="relative h-2 w-2 rounded-full bg-red-400" />
+              <motion.span className="relative h-2 w-2 rounded-full bg-red-400" animate={{ scale: [1, 1.35, 1], boxShadow: ["0 0 0px rgba(248,113,113,0.2)", "0 0 12px rgba(248,113,113,0.9)", "0 0 0px rgba(248,113,113,0.2)"] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />
             </span>
 
             <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-red-300">
@@ -137,7 +137,13 @@ function LiveUpdateCard({
       {/* CARD */}
       {/* ================================================== */}
 
-      <div className="relative overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-white/[0.035] backdrop-blur-xl transition-all duration-500 group-hover:border-blue-400/20 group-hover:bg-white/[0.045]">
+      <div className="relative isolate overflow-hidden rounded-[1.5rem] border border-white/[0.08] bg-white/[0.035] backdrop-blur-xl transition-all duration-500 group-hover:border-blue-400/20 group-hover:bg-white/[0.045]">
+        {isLive && (
+          <>
+            <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[1.5rem] border border-red-400/40" animate={{ opacity: [0.15, 0.75, 0.15] }} transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }} />
+            <motion.div aria-hidden="true" className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-red-300/[0.08] to-transparent" animate={{ x: ["-10%", "430%"] }} transition={{ duration: 3.8, repeat: Infinity, repeatDelay: 1.8, ease: "linear" }} />
+          </>
+        )}
         {/* Glow */}
 
         <div className="pointer-events-none absolute -right-24 -top-24 h-48 w-48 rounded-full bg-blue-500/[0.07] blur-[80px] opacity-0 transition duration-700 group-hover:opacity-100" />
