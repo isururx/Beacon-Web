@@ -97,7 +97,8 @@ export default function TournamentOverview({
                   className="
                     relative
                     max-w-full
-                    text-[clamp(2.7rem,10vw,6.8rem)]
+                    whitespace-nowrap
+                    text-[clamp(1.35rem,7.2vw,6rem)]
                     font-semibold
                     uppercase
                     leading-[0.88]
