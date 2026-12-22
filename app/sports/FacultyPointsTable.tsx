@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";\nimport { useState } from "react";
+import { motion } from "framer-motion";
+import { useState } from "react";
 import type { FacultyStanding } from "@/app/data/sports";
 
 type FacultyPointsTableProps = {
