@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { PublicSportsMatch } from "@/app/data/sports";
 
 export default function MatchResultCard({ match, index }: { match: PublicSportsMatch; index: number }) {
   const [isOpen, setIsOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const rankedResults = useMemo(
     () => [...(match.faculty_points ?? [])].sort(
       (a, b) => (b.men_points + b.women_points) - (a.men_points + a.women_points),
@@ -13,7 +14,7 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
     [match.faculty_points],
   );
   const topThree = rankedResults.slice(0, 3);
-  const animationStyle = index % 3;
+  const animationStyle = index < 3 ? index : 3;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,8 +69,8 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
             aria-hidden="true"
             className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/15 to-transparent"
             initial={{ x: "-30%", opacity: 0 }}
-            animate={{ x: "430%", opacity: [0, 1, 0] }}
-            transition={{ duration: 1.5, delay: 0.25, ease: "easeInOut" }}
+            animate={reduceMotion ? { opacity: 0 } : { x: ["-30%", "430%"], opacity: [0, 1, 0] }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 1.7, delay: 0.9, ease: "easeInOut", repeat: Infinity, repeatDelay: 3.2 }}
           />
         )}
         {animationStyle === 1 && (
@@ -77,8 +78,8 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-200/80 to-transparent"
             initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: [0, 1, 0.35] }}
-            transition={{ duration: 1.1, delay: 0.55, ease: "easeOut" }}
+            animate={reduceMotion ? { opacity: 0.35 } : { scaleX: [0.08, 1, 0.08], opacity: [0.25, 1, 0.35] }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 2.1, delay: 1.1, ease: "easeInOut", repeat: Infinity, repeatType: "reverse", repeatDelay: 1.1 }}
           />
         )}
         {animationStyle === 2 && (
@@ -86,8 +87,8 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
             aria-hidden="true"
             className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-100/10 to-transparent"
             initial={{ x: "-20%", opacity: 0 }}
-            animate={{ x: "330%", opacity: [0, 1, 0] }}
-            transition={{ duration: 2, delay: 0.35, ease: "easeInOut" }}
+            animate={reduceMotion ? { opacity: 0 } : { x: ["-20%", "330%"], opacity: [0, 1, 0] }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 2.2, delay: 1.3, ease: "easeInOut", repeat: Infinity, repeatDelay: 2.6 }}
           />
         )}
 
