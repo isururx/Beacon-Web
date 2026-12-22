@@ -17,7 +17,7 @@ export default function RecentMatches({ matches }: { matches: PublicSportsMatch[
           <motion.div initial={{ opacity: 0, x: -28, filter: "blur(6px)" }} whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }} viewport={{ once: true }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
             <p className="text-[10px] uppercase tracking-[0.3em] text-blue-400">02 / Recent Results</p>
             <div className="relative mt-1 inline-block overflow-hidden">
-              <motion.h2 className="text-2xl font-medium tracking-tight text-white md:text-3xl" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: 0.12 }}>Completed Matches</motion.h2>
+              <motion.h2 className="sports-font text-4xl font-semibold leading-none tracking-wide text-white md:text-5xl" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: 0.12 }}>Completed Matches</motion.h2>
               <motion.span aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-amber-300 via-blue-300 to-transparent" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.35 }} />
             </div>
           </motion.div>
