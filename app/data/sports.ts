@@ -572,11 +572,12 @@ export const tournament: Tournament = {
 export type PublicSportsMatch = {
   id: string;
   sport: string;
-  category: "men" | "women";
-  faculty_a: string;
-  faculty_b: string;
+  category: string | null;
+  faculty_a: string | null;
+  faculty_b: string | null;
   score_a: string | null;
   score_b: string | null;
+  faculty_points: { faculty_id: string; faculty_name: string; men_points: number; women_points: number }[] | null;
   match_date: string;
   venue: string;
   status: string;
