@@ -135,7 +135,7 @@ export default function TopFivePodium({
       {/* PODIUM AREA */}
       {/* ===================================================== */}
 
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between gap-6 px-3 py-8 sm:px-4 md:px-8 md:py-10">
+      <div className="relative z-10 min-w-0 px-3 pb-6 pt-8 sm:px-4 md:px-8 md:pb-7 md:pt-10">
         {/* Spotlight beam */}
         <div className="pointer-events-none absolute left-1/2 top-5 h-[320px] w-[240px] -translate-x-1/2 bg-gradient-to-b from-blue-300/[0.08] via-blue-400/[0.025] to-transparent blur-xl [clip-path:polygon(35%_0,65%_0,100%_100%,0_100%)]" />
 
@@ -206,7 +206,7 @@ export default function TopFivePodium({
 
       <motion.div
         layout
-        className="relative z-10 mt-auto border-t border-white/[0.06] bg-black/10 px-5 py-4 md:px-6"
+        className="relative z-10 border-t border-white/[0.06] bg-black/10 px-5 py-4 md:px-6"
       >
         {selectedFaculty ? (
           <motion.div
