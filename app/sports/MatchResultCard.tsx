@@ -13,6 +13,7 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
     [match.faculty_points],
   );
   const topThree = rankedResults.slice(0, 3);
+  const animationStyle = index % 3;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -34,12 +35,63 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={`View full results for ${match.sport}`}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.2) }}
-        className="group w-full rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left backdrop-blur-xl transition hover:border-blue-300/30 hover:bg-white/[0.055] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+        initial={
+          animationStyle === 0
+            ? { opacity: 0, y: 28, scale: 0.94 }
+            : animationStyle === 1
+              ? { opacity: 0, rotateX: -72, y: 8 }
+              : { opacity: 0, y: 18, scale: 0.97 }
+        }
+        animate={
+          animationStyle === 1
+            ? { opacity: 1, rotateX: 0, y: 0 }
+            : { opacity: 1, y: 0, scale: 1 }
+        }
+        transition={{
+          duration: animationStyle === 1 ? 0.75 : animationStyle === 0 ? 0.65 : 0.8,
+          delay: Math.min(index * 0.08, 0.2),
+          ease: animationStyle === 1 ? [0.2, 0.75, 0.25, 1] : "easeOut",
+        }}
+        whileHover={{ y: -4, scale: 1.015 }}
+        whileTap={{ scale: 0.985 }}
+        style={{ transformPerspective: 900, transformOrigin: "top center" }}
+        className={`group relative w-full overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${
+          animationStyle === 0
+            ? "border-amber-200/20 bg-gradient-to-br from-amber-300/[0.09] via-white/[0.035] to-white/[0.025] hover:border-amber-200/40"
+            : animationStyle === 1
+              ? "border-blue-200/20 bg-gradient-to-br from-blue-300/[0.09] via-white/[0.035] to-white/[0.025] hover:border-blue-200/40"
+              : "border-cyan-200/20 bg-gradient-to-br from-cyan-300/[0.08] via-white/[0.035] to-white/[0.025] hover:border-cyan-200/40"
+        }`}
       >
-        <div className="mb-3 flex items-center justify-between gap-3">
+        {animationStyle === 0 && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/15 to-transparent"
+            initial={{ x: "-30%", opacity: 0 }}
+            animate={{ x: "430%", opacity: [0, 1, 0] }}
+            transition={{ duration: 1.5, delay: 0.25, ease: "easeInOut" }}
+          />
+        )}
+        {animationStyle === 1 && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-200/80 to-transparent"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: [0, 1, 0.35] }}
+            transition={{ duration: 1.1, delay: 0.55, ease: "easeOut" }}
+          />
+        )}
+        {animationStyle === 2 && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-100/10 to-transparent"
+            initial={{ x: "-20%", opacity: 0 }}
+            animate={{ x: "330%", opacity: [0, 1, 0] }}
+            transition={{ duration: 2, delay: 0.35, ease: "easeInOut" }}
+          />
+        )}
+
+        <div className="relative z-10 mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">{match.sport}</p>
             <p className="mt-0.5 text-[9px] uppercase tracking-wider text-white/35">Top 3 faculties</p>
@@ -48,7 +100,7 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
         </div>
 
         {topThree.length ? (
-          <div className="space-y-2">
+          <div className="relative z-10 space-y-2">
             {topThree.map((result, position) => (
               <div key={result.faculty_id} className="flex min-w-0 items-center gap-2">
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold ${position === 0 ? "bg-amber-300/15 text-amber-200" : position === 1 ? "bg-slate-300/15 text-slate-200" : "bg-orange-400/15 text-orange-200"}`}>
@@ -60,10 +112,10 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
             ))}
           </div>
         ) : (
-          <p className="py-2 text-xs text-white/40">No faculty results available.</p>
+          <p className="relative z-10 py-2 text-xs text-white/40">No faculty results available.</p>
         )}
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5 text-[10px] text-white/40">
+        <div className="relative z-10 mt-3 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5 text-[10px] text-white/40">
           <span className="min-w-0 truncate">{dateLabel} · {match.venue}</span>
           <span className="shrink-0 text-blue-200/80">Details ↗</span>
         </div>
