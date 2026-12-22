@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import FacultyPointsTable from "./FacultyPointsTable";
 import TopFivePodium from "./TopFivePodium";
@@ -12,7 +13,38 @@ type TournamentOverviewProps = {
 export default function TournamentOverview({
   tournament,
 }: TournamentOverviewProps) {
+  const [showGameIntro, setShowGameIntro] = useState(true);
+
+  useEffect(() => {
+    const introTimer = window.setTimeout(() => setShowGameIntro(false), 2300);
+    return () => window.clearTimeout(introTimer);
+  }, []);
+
   return (
+    <>
+      {showGameIntro && (
+        <motion.div
+          aria-label="Game on — Freshers Championship"
+          role="status"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: [1, 1, 0] }}
+          transition={{ duration: 2.3, times: [0, 0.72, 1], ease: "easeInOut" }}
+          className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#020817]"
+        >
+          <motion.div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(30,105,220,0.28),transparent_58%)]" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1.25, opacity: [0, 1, 0.65] }} transition={{ duration: 1.8, ease: "easeOut" }} />
+          <motion.div aria-hidden="true" className="absolute left-[-15%] top-0 h-full w-[38%] origin-top -rotate-[24deg] bg-gradient-to-b from-cyan-200/25 via-blue-500/10 to-transparent blur-2xl" initial={{ x: "-35vw", opacity: 0 }} animate={{ x: "75vw", opacity: [0, 1, 0.35] }} transition={{ duration: 1.65, ease: "easeInOut" }} />
+          <motion.div aria-hidden="true" className="absolute right-[-15%] top-0 h-full w-[38%] origin-top rotate-[24deg] bg-gradient-to-b from-blue-200/25 via-cyan-500/10 to-transparent blur-2xl" initial={{ x: "35vw", opacity: 0 }} animate={{ x: "-75vw", opacity: [0, 1, 0.35] }} transition={{ duration: 1.65, ease: "easeInOut" }} />
+          <div className="relative z-10 flex flex-col items-center px-5 text-center">
+            <motion.div initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} className="mb-4 h-px w-32 bg-gradient-to-r from-transparent via-cyan-300 to-transparent sm:w-52" />
+            <motion.p initial={{ opacity: 0, y: 14, letterSpacing: "0.7em" }} animate={{ opacity: 1, y: 0, letterSpacing: "0.32em" }} transition={{ duration: 0.65, delay: 0.12 }} className="text-[9px] font-semibold uppercase text-cyan-200/80 sm:text-xs">University of Colombo · Freshers Championship</motion.p>
+            <motion.h2 initial={{ opacity: 0, y: 42, scale: 0.82, skewX: -8 }} animate={{ opacity: 1, y: 0, scale: 1, skewX: 0 }} transition={{ type: "spring", stiffness: 115, damping: 13, delay: 0.18 }} className="sports-font mt-2 text-[clamp(4.5rem,17vw,11rem)] font-bold leading-[0.78] tracking-wide text-transparent [background:linear-gradient(180deg,#ffffff_5%,#b9e7ff_48%,#3989e8_100%)] bg-clip-text drop-shadow-[0_0_32px_rgba(56,189,248,0.42)]">GAME ON</motion.h2>
+            <motion.div initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.55 }} className="mt-5 h-[3px] w-40 origin-center bg-gradient-to-r from-blue-500 via-cyan-300 to-blue-500 shadow-[0_0_18px_rgba(34,211,238,0.8)] sm:w-64" />
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0, 0.85, 0.85] }} transition={{ duration: 1.1, delay: 0.7 }} className="mt-4 text-[9px] font-medium uppercase tracking-[0.42em] text-white/55 sm:text-[10px]">The competition starts now</motion.p>
+          </div>
+          <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: [0, 1, 1.12] }} transition={{ duration: 1.1, delay: 0.35, ease: "easeOut" }} className="absolute bottom-0 left-0 h-1 w-full origin-left bg-gradient-to-r from-blue-600 via-cyan-300 to-blue-600" />
+        </motion.div>
+      )}
+
     <section className="relative overflow-hidden px-4 pb-10 pt-8 md:px-8 md:pb-12 md:pt-10 lg:px-12">
       {/* =========================================================
           AMBIENT BACKGROUND
@@ -191,5 +223,6 @@ export default function TournamentOverview({
         </motion.div>
       </div>
     </section>
+    </>
   );
 }
