@@ -36,60 +36,56 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={`View full results for ${match.sport}`}
-        initial={
+        initial={reduceMotion ? false : (
           animationStyle === 0
-            ? { opacity: 0, y: 28, scale: 0.94 }
+            ? { opacity: 0, y: 70, scale: 0.82, rotate: -4, filter: "blur(10px)" }
             : animationStyle === 1
-              ? { opacity: 0, rotateX: -72, y: 8 }
-              : { opacity: 0, y: 18, scale: 0.97 }
-        }
-        animate={
-          animationStyle === 1
-            ? { opacity: 1, rotateX: 0, y: 0 }
-            : { opacity: 1, y: 0, scale: 1 }
-        }
-        transition={{
-          duration: animationStyle === 1 ? 0.75 : animationStyle === 0 ? 0.65 : 0.8,
-          delay: Math.min(index * 0.08, 0.2),
-          ease: animationStyle === 1 ? [0.2, 0.75, 0.25, 1] : "easeOut",
-        }}
-        whileHover={{ y: -4, scale: 1.015 }}
-        whileTap={{ scale: 0.985 }}
-        style={{ transformPerspective: 900, transformOrigin: "top center" }}
-        className={`group relative w-full overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${
+              ? { opacity: 0, rotateX: -88, y: 35, scale: 0.9, filter: "blur(8px)" }
+              : { opacity: 0, x: 90, scale: 0.86, filter: "blur(10px)" }
+        )}
+        whileInView={{ opacity: 1, y: 0, x: 0, scale: 1, rotate: 0, rotateX: 0, filter: "blur(0px)" }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.95, delay: Math.min(index * 0.12, 0.24), type: "spring", stiffness: 72, damping: 15 }}
+        whileHover={reduceMotion ? undefined : { y: -7, scale: 1.025, rotateX: 1.5 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+        style={{ transformPerspective: 1000, transformOrigin: "center center", willChange: "transform, opacity" }}
+        className={`group relative isolate w-full overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${
           animationStyle === 0
-            ? "border-amber-200/20 bg-gradient-to-br from-amber-300/[0.09] via-white/[0.035] to-white/[0.025] hover:border-amber-200/40"
+            ? "border-amber-200/25 bg-gradient-to-br from-[#382b12] via-[#151b27] to-[#111827] shadow-[0_12px_45px_-28px_rgba(251,191,36,0.55)]"
             : animationStyle === 1
-              ? "border-blue-200/20 bg-gradient-to-br from-blue-300/[0.09] via-white/[0.035] to-white/[0.025] hover:border-blue-200/40"
-              : "border-cyan-200/20 bg-gradient-to-br from-cyan-300/[0.08] via-white/[0.035] to-white/[0.025] hover:border-cyan-200/40"
+              ? "border-sky-200/25 bg-gradient-to-br from-[#102b45] via-[#151b27] to-[#111827] shadow-[0_12px_45px_-28px_rgba(56,189,248,0.55)]"
+              : "border-cyan-200/25 bg-gradient-to-br from-[#10353a] via-[#151b27] to-[#111827] shadow-[0_12px_45px_-28px_rgba(34,211,238,0.5)]"
         }`}
       >
-        {animationStyle === 0 && (
-          <motion.span
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/15 to-transparent"
-            initial={{ x: "-30%", opacity: 0 }}
-            animate={reduceMotion ? { opacity: 0 } : { x: ["-30%", "430%"], opacity: [0, 1, 0] }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 1.7, delay: 0.9, ease: "easeInOut", repeat: Infinity, repeatDelay: 3.2 }}
-          />
+        {animationStyle === 0 && !reduceMotion && (
+          <>
+            <motion.div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full border border-amber-200/20" animate={{ rotate: 360 }} transition={{ duration: 18, ease: "linear", repeat: Infinity }} />
+            <motion.div aria-hidden="true" className="pointer-events-none absolute -right-7 -top-11 h-32 w-32 rounded-full border border-dashed border-amber-200/25" animate={{ rotate: -360 }} transition={{ duration: 13, ease: "linear", repeat: Infinity }} />
+            {[0, 1, 2, 3].map((particle) => (
+              <motion.span key={particle} aria-hidden="true" className="pointer-events-none absolute right-12 top-8 h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_12px_rgba(253,230,138,0.9)]" animate={{ x: [0, particle % 2 ? -34 : 26, 0], y: [0, particle % 2 ? 28 : -24, 0], opacity: [0.15, 1, 0.15], scale: [0.65, 1.4, 0.65] }} transition={{ duration: 3.2 + particle * 0.45, delay: particle * 0.4, repeat: Infinity, ease: "easeInOut" }} />
+            ))}
+            <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-amber-100/[0.08] to-transparent" animate={{ x: ["-120%", "120%"] }} transition={{ duration: 3.8, repeat: Infinity, repeatDelay: 1.8, ease: "easeInOut" }} />
+          </>
         )}
-        {animationStyle === 1 && (
-          <motion.span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-200/80 to-transparent"
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={reduceMotion ? { opacity: 0.35 } : { scaleX: [0.08, 1, 0.08], opacity: [0.25, 1, 0.35] }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 2.1, delay: 1.1, ease: "easeInOut", repeat: Infinity, repeatType: "reverse", repeatDelay: 1.1 }}
-          />
+        {animationStyle === 1 && !reduceMotion && (
+          <>
+            <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left bg-gradient-to-r from-transparent via-sky-300 to-transparent shadow-[0_0_18px_rgba(56,189,248,0.9)]" animate={{ scaleX: [0.05, 1, 0.05], opacity: [0.35, 1, 0.35] }} transition={{ duration: 2.4, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }} />
+            <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 flex h-12 items-end gap-1 opacity-40">
+              {[0, 1, 2, 3, 4, 5].map((bar) => (
+                <motion.span key={bar} className="w-1.5 rounded-t-sm bg-sky-300" animate={{ height: [7 + (bar % 3) * 3, 20 + (bar % 4) * 5, 9 + (bar % 2) * 5] }} transition={{ duration: 1.1 + bar * 0.12, repeat: Infinity, repeatType: "mirror", ease: "easeInOut", delay: bar * 0.09 }} />
+              ))}
+            </div>
+            <motion.div aria-hidden="true" className="pointer-events-none absolute -inset-x-1/2 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-sky-200/[0.09] to-transparent" animate={{ x: ["-20%", "430%"] }} transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 1.4, ease: "linear" }} />
+          </>
         )}
-        {animationStyle === 2 && (
-          <motion.span
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-100/10 to-transparent"
-            initial={{ x: "-20%", opacity: 0 }}
-            animate={reduceMotion ? { opacity: 0 } : { x: ["-20%", "330%"], opacity: [0, 1, 0] }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 2.2, delay: 1.3, ease: "easeInOut", repeat: Infinity, repeatDelay: 2.6 }}
-          />
+        {animationStyle === 2 && !reduceMotion && (
+          <>
+            {[0, 1, 2].map((ring) => (
+              <motion.span key={ring} aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border border-cyan-200/30" animate={{ scale: [0.55, 1.65], opacity: [0.65, 0] }} transition={{ duration: 3.6, delay: ring * 1.2, repeat: Infinity, ease: "easeOut" }} />
+            ))}
+            <motion.div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full border border-cyan-200/20" animate={{ rotate: 360 }} transition={{ duration: 22, repeat: Infinity, ease: "linear" }} />
+            <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-200/[0.07] via-transparent to-transparent" animate={{ opacity: [0.25, 0.8, 0.25] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }} />
+          </>
         )}
 
         <div className="relative z-10 mb-3 flex items-center justify-between gap-3">
