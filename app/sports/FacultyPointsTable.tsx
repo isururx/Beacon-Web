@@ -57,10 +57,11 @@ export default function FacultyPointsTable({
               return (
                 <motion.div
                   key={faculty.id}
-                  initial={{ opacity: 0, x: -15 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, delay: index * 0.06 }}
-                  whileHover={{ x: 4 }}
+                  initial={{ opacity: 0, x: -22, filter: "blur(5px)" }}
+                  whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 0.55, delay: index * 0.045, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ x: 5, backgroundColor: "rgba(96,165,250,0.07)" }}
                   className="group/row relative grid grid-cols-[28px_minmax(0,1fr)_58px_58px_58px] items-center gap-2 border-t border-white/[0.055] px-4 py-2 transition-colors duration-300 hover:bg-blue-400/[0.045] md:grid-cols-[38px_minmax(0,1fr)_72px_72px_72px] md:px-6 md:py-2"
                 >
                   <span className={`text-xs font-medium ${index === 0 ? "text-blue-300" : "text-white/25"}`}>
@@ -91,7 +92,8 @@ export default function FacultyPointsTable({
                     {totalPoints}
                   </span>
 
-                  <div className="absolute bottom-0 left-0 top-0 w-[2px] origin-bottom scale-y-0 bg-blue-400 transition-transform duration-300 group-hover/row:scale-y-100" />
+                  <motion.div className="absolute bottom-0 left-0 top-0 w-[2px] origin-bottom bg-blue-400" initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.045 }} />
+                  <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-blue-400/35 via-cyan-300/10 to-transparent" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: index * 0.045 + 0.15 }} />
                 </motion.div>
               );
             })}
