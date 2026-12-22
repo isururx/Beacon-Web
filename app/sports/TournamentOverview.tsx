@@ -98,15 +98,15 @@ export default function TournamentOverview({
                       },
                     },
                   }}
-                  className="
+                  className="sports-font
                     relative
                     max-w-full
                     whitespace-nowrap
-                    text-[clamp(1.35rem,7.2vw,6rem)]
+                    text-[clamp(2.2rem,10vw,8rem)]
                     font-semibold
                     uppercase
                     leading-[0.88]
-                    tracking-[-0.055em]
+                    tracking-[-0.025em]
                     text-white
                   "
                 >
