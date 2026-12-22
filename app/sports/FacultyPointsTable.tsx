@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "framer-motion";\nimport { useState } from "react";
 import type { FacultyStanding } from "@/app/data/sports";
 
 type FacultyPointsTableProps = {
@@ -190,7 +190,7 @@ export default function FacultyPointsTable({
       <div className="border-t border-white/[0.05] px-5 py-3 md:px-6">
 
         <p className="text-[8px] uppercase tracking-[0.25em] text-white/20">
-          All Faculties • One Championship
+          {category === "men" ? "Men’s" : "Women’s"} Championship Standings • All Faculties
         </p>
 
       </div>
