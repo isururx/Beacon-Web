@@ -9,14 +9,14 @@ type Profile = { id: string; email: string | null; full_name: string; role: stri
 
 const iconMap: Record<string, string> = {
   Overview: "◫", "Membership review": "▤", "Function assignments": "⚙", "Admin activity": "◷",
-  "My membership": "◉", Articles: "▧", Certificates: "◇", Members: "♙",
+  "My membership": "◉", Articles: "▧", Certificates: "◇", Members: "♙", "Sports management": "⚽",
 };
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [canReview, setCanReview] = useState(false);
+  const [canReview, setCanReview] = useState(false);\n  const [canManageSports, setCanManageSports] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -40,7 +40,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           const queue = await fetch(`${apiBase}/admin/membership-applications?status_filter=pending`, {
             headers: { Authorization: `Bearer ${token}` },
           });
-          if (alive) setCanReview(queue.ok);
+          const sportsAccess = await fetch(`${apiBase}/sports/admin/access`, { headers: { Authorization: `Bearer ${token}` } });\n          if (alive) { setCanReview(queue.ok); setCanManageSports(sportsAccess.ok); }
         }
       } catch {
         if (alive) router.replace("/login");
@@ -58,13 +58,13 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     // Do not render member-only navigation until the account identity is known.
     if (!profile) return [];
     const items = [{ label: "Overview", href: "/dashboard" }];
-    if (isAdmin || canReview) items.push({ label: "Membership review", href: "/admin" });
+    if (isAdmin || canReview) items.push({ label: "Membership review", href: "/admin" });\n    if (isAdmin || canManageSports) items.push({ label: "Sports management", href: "/admin/sports" });
     if (isAdmin) { items.push({ label: "Function assignments", href: "/admin/functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
     if (profile.role) { items.push({ label: "Articles", href: "/dashboard/articles" }); items.push({ label: "Certificates", href: "/dashboard/certificates" }); }
     if (isAdmin) items.push({ label: "Members", href: "/dashboard/members" });
     if (!isAdmin && !profile.role) items.push({ label: "My membership", href: "/membership/status" });
     return items;
-  }, [profile, canReview, isAdmin]);
+  }, [profile, canReview, canManageSports, isAdmin]);
 
   async function signOut() {
     await signOutEverywhere();
