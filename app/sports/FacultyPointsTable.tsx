@@ -68,7 +68,7 @@ export default function FacultyPointsTable({
 
                   <div className="flex min-w-0 items-center gap-2 md:gap-3">
                     <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
-                      <img src={faculty.logo} alt="" className="h-full w-full object-cover" />
+                      {faculty.logo ? <img src={faculty.logo} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-[9px] font-bold text-white/70">{faculty.shortName.slice(0, 2)}</span>}
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-[10px] font-medium text-white md:text-sm">
