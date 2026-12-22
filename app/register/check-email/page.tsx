@@ -7,9 +7,12 @@ export default function CheckEmailPage() {
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Colombo Beacon</p>
         <h1 className="text-2xl font-semibold">Check your inbox</h1>
         <p className="mt-4 text-sm leading-6 text-slate-400">
-          We have sent you an email verification link. Verify your email to finish submitting your membership application.
+          Your confirmation request was accepted. Check your inbox and spam folder. Follow the link to verify your email and finish submitting your membership application.
         </p>
-        <Link href="/" className="mt-8 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500">Back to home</Link>
+        <Link href="/register/recovery" className="mt-6 inline-flex rounded-xl border border-white/15 px-5 py-3 text-sm font-semibold text-blue-300 hover:bg-white/5">
+          Didn't receive the email? Resend it
+        </Link>
+        <p className="mt-6"><Link href="/" className="text-sm text-slate-400 hover:text-white">Back to home</Link></p>
       </div>
     </main>
   );
