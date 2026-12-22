@@ -6,10 +6,11 @@ import type { PublicSportsMatch } from "@/app/data/sports";
 
 export default function MatchResultCard({ match, index }: { match: PublicSportsMatch; index: number }) {
   const [isOpen, setIsOpen] = useState(false);
-  const results = match.faculty_points ?? [];
   const rankedResults = useMemo(
-    () => [...results].sort((a, b) => (b.men_points + b.women_points) - (a.men_points + a.women_points)),
-    [results],
+    () => [...(match.faculty_points ?? [])].sort(
+      (a, b) => (b.men_points + b.women_points) - (a.men_points + a.women_points),
+    ),
+    [match.faculty_points],
   );
   const topThree = rankedResults.slice(0, 3);
 
@@ -33,41 +34,38 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={`View full results for ${match.sport}`}
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: index * 0.08 }}
-        className="group relative w-full overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.035] p-5 text-left backdrop-blur-xl transition hover:border-blue-300/30 hover:bg-white/[0.055] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+        transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.2) }}
+        className="group w-full rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left backdrop-blur-xl transition hover:border-blue-300/30 hover:bg-white/[0.055] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-blue-300">{match.sport}</p>
-            <p className="mt-1 text-[9px] uppercase tracking-widest text-white/30">Completed event · Top 3 faculties</p>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">{match.sport}</p>
+            <p className="mt-0.5 text-[9px] uppercase tracking-wider text-white/35">Top 3 faculties</p>
           </div>
-          <span className="rounded-full bg-blue-400/10 px-3 py-1 text-[9px] uppercase tracking-widest text-blue-200">Final</span>
+          <span className="shrink-0 rounded-full bg-blue-400/10 px-2.5 py-1 text-[9px] uppercase tracking-wider text-blue-200">Final</span>
         </div>
 
         {topThree.length ? (
-          <div className="space-y-3">
-            {topThree.map((result, position) => {
-              const total = result.men_points + result.women_points;
-              return (
-                <div key={result.faculty_id} className="flex items-center gap-3 border-b border-white/[0.06] pb-2">
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${position === 0 ? "bg-amber-300/15 text-amber-200" : position === 1 ? "bg-slate-300/15 text-slate-200" : "bg-orange-400/15 text-orange-200"}`}>
-                    {position + 1}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-white/80">{result.faculty_name}</span>
-                  <span className="shrink-0 text-xs font-semibold tabular-nums text-white">{total} pts</span>
-                </div>
-              );
-            })}
+          <div className="space-y-2">
+            {topThree.map((result, position) => (
+              <div key={result.faculty_id} className="flex min-w-0 items-center gap-2">
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold ${position === 0 ? "bg-amber-300/15 text-amber-200" : position === 1 ? "bg-slate-300/15 text-slate-200" : "bg-orange-400/15 text-orange-200"}`}>
+                  {position + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-xs text-white/75">{result.faculty_name}</span>
+                <span className="shrink-0 text-xs font-semibold tabular-nums text-white">{result.men_points + result.women_points} <span className="text-[9px] font-normal text-white/40">pts</span></span>
+              </div>
+            ))}
           </div>
         ) : (
-          <p className="text-xs text-white/40">Faculty points recorded.</p>
+          <p className="py-2 text-xs text-white/40">No faculty results available.</p>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-3 text-[10px] text-white/35">
-          <span>{dateLabel} · {match.venue}</span>
-          <span className="shrink-0 text-blue-200/80">View details ↗</span>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5 text-[10px] text-white/40">
+          <span className="min-w-0 truncate">{dateLabel} · {match.venue}</span>
+          <span className="shrink-0 text-blue-200/80">Details ↗</span>
         </div>
       </motion.button>
 
@@ -90,9 +88,7 @@ export default function MatchResultCard({ match, index }: { match: PublicSportsM
                 <h2 id={`match-result-title-${match.id}`} className="mt-2 text-2xl font-semibold text-white">{match.sport}</h2>
                 <p className="mt-2 text-xs text-white/45">{dateLabel} · {match.venue}</p>
               </div>
-              <button type="button" onClick={() => setIsOpen(false)} aria-label="Close match details" className="rounded-full border border-white/10 px-3 py-2 text-sm text-white/70 transition hover:bg-white/10">
-                ✕
-              </button>
+              <button type="button" onClick={() => setIsOpen(false)} aria-label="Close match details" className="rounded-full border border-white/10 px-3 py-2 text-sm text-white/70 transition hover:bg-white/10">✕</button>
             </div>
 
             {match.notes && <p className="mt-5 rounded-xl bg-white/[0.04] p-3 text-sm text-white/65">{match.notes}</p>}
