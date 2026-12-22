@@ -191,7 +191,7 @@ export default function FacultyPointsTable({
       <div className="border-t border-white/[0.05] px-5 py-3 md:px-6">
 
         <p className="text-[8px] uppercase tracking-[0.25em] text-white/20">
-          {category === "men" ? "Men’s" : "Women’s"} Championship Standings • All Faculties
+          Faculty Championship Standings • All Faculties
         </p>
 
       </div>
