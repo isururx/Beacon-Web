@@ -566,3 +566,17 @@ export const tournament: Tournament = {
     },
   ],
 };
+
+export type PublicSportsMatch = {
+  id: string;
+  sport: string;
+  category: "men" | "women";
+  faculty_a: string;
+  faculty_b: string;
+  score_a: string | null;
+  score_b: string | null;
+  match_date: string;
+  venue: string;
+  status: string;
+  notes: string | null;
+};
