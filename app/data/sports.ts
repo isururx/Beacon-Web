@@ -17,7 +17,9 @@ export type FacultyStanding = {
   faculty: string;
   shortName: string;
   logo: string;
-  points: number;\n  menPoints?: number;\n  womenPoints?: number;
+  points: number;
+  menPoints?: number;
+  womenPoints?: number;
   played: number;
   won: number;
   lost: number;
