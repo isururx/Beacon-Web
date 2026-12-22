@@ -21,7 +21,7 @@ export default function FacultyPointsTable({
     <div className="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.035] backdrop-blur-xl">
       <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-blue-500/[0.08] blur-[80px] transition duration-700 group-hover:bg-blue-400/[0.14]" />
 
-      <div className="relative flex items-end justify-between border-b border-white/10 px-5 py-5 md:px-6">
+      <div className="relative flex items-end justify-between border-b border-white/10 px-5 py-4 md:px-6">
         <div>
           <p className="text-[10px] uppercase tracking-[0.3em] text-blue-400">
             Championship Table
@@ -40,7 +40,7 @@ export default function FacultyPointsTable({
 
       <div className="overflow-x-auto">
         <div className="min-w-[330px]">
-          <div className="grid grid-cols-[28px_minmax(0,1fr)_58px_58px_58px] items-center gap-2 px-4 py-3 text-[8px] uppercase tracking-wider text-white/35 md:grid-cols-[38px_minmax(0,1fr)_72px_72px_72px] md:px-6">
+          <div className="grid grid-cols-[28px_minmax(0,1fr)_58px_58px_58px] items-center gap-2 px-4 py-2 text-[8px] uppercase tracking-wider text-white/35 md:grid-cols-[38px_minmax(0,1fr)_72px_72px_72px] md:px-6">
             <span>#</span>
             <span>Faculty</span>
             <span className="text-right text-blue-300">Men</span>
@@ -61,14 +61,14 @@ export default function FacultyPointsTable({
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.4, delay: index * 0.06 }}
                   whileHover={{ x: 4 }}
-                  className="group/row relative grid grid-cols-[28px_minmax(0,1fr)_58px_58px_58px] items-center gap-2 border-t border-white/[0.055] px-4 py-3 transition-colors duration-300 hover:bg-blue-400/[0.045] md:grid-cols-[38px_minmax(0,1fr)_72px_72px_72px] md:px-6 md:py-3.5"
+                  className="group/row relative grid grid-cols-[28px_minmax(0,1fr)_58px_58px_58px] items-center gap-2 border-t border-white/[0.055] px-4 py-2 transition-colors duration-300 hover:bg-blue-400/[0.045] md:grid-cols-[38px_minmax(0,1fr)_72px_72px_72px] md:px-6 md:py-2"
                 >
                   <span className={`text-xs font-medium ${index === 0 ? "text-blue-300" : "text-white/25"}`}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
                   <div className="flex min-w-0 items-center gap-2 md:gap-3">
-                    <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
+                    <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
                       {faculty.logo ? <img src={faculty.logo} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-[9px] font-bold text-white/70">{faculty.shortName.slice(0, 2)}</span>}
                     </div>
                     <div className="min-w-0">
@@ -99,7 +99,7 @@ export default function FacultyPointsTable({
         </div>
       </div>
 
-      <div className="border-t border-white/[0.05] px-5 py-3 md:px-6">
+      <div className="border-t border-white/[0.05] px-5 py-2 md:px-6">
         <p className="text-[8px] uppercase tracking-[0.25em] text-white/20">
           Top 10 • Combined ranking (Men’s + Women’s points)
         </p>
