@@ -15,6 +15,7 @@ export default function FacultyPointsTable({
     const totalB = (b.menPoints ?? b.points) + (b.womenPoints ?? 0);
     return totalB - totalA;
   });
+  const displayedStandings = sortedStandings.slice(0, 10);
 
   return (
     <div className="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.035] backdrop-blur-xl">
@@ -33,7 +34,7 @@ export default function FacultyPointsTable({
           </p>
         </div>
         <span className="text-[9px] uppercase tracking-[0.2em] text-white/25">
-          {sortedStandings.length} Faculties
+          Top 10 of {standings.length}
         </span>
       </div>
 
@@ -48,7 +49,7 @@ export default function FacultyPointsTable({
           </div>
 
           <div>
-            {sortedStandings.map((faculty, index) => {
+            {displayedStandings.map((faculty, index) => {
               const menPoints = faculty.menPoints ?? faculty.points ?? 0;
               const womenPoints = faculty.womenPoints ?? 0;
               const totalPoints = menPoints + womenPoints;
@@ -100,7 +101,7 @@ export default function FacultyPointsTable({
 
       <div className="border-t border-white/[0.05] px-5 py-3 md:px-6">
         <p className="text-[8px] uppercase tracking-[0.25em] text-white/20">
-          Combined ranking • Men’s points + Women’s points
+          Top 10 • Combined ranking (Men’s + Women’s points)
         </p>
       </div>
     </div>
