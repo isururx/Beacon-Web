@@ -110,8 +110,10 @@ export default function TournamentOverview({
                     text-white
                   "
                 >
-                  {tournament.name}
+                  <span className="relative inline-block bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">{tournament.name}</span>
                 </motion.h1>
+                <motion.div aria-hidden="true" className="pointer-events-none absolute -bottom-3 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-blue-400 via-cyan-300 to-transparent" initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: [0, 1, 0.72], opacity: [0, 1, 0.65] }} transition={{ duration: 1.3, delay: 1, ease: [0.22, 1, 0.36, 1] }} />
+                <motion.span aria-hidden="true" className="pointer-events-none absolute -right-2 top-0 h-2 w-2 rounded-full bg-cyan-200 shadow-[0_0_18px_rgba(103,232,249,0.9)]" animate={{ opacity: [0.25, 1, 0.25], scale: [0.8, 1.35, 0.8] }} transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }} />
 
                 {/* Animated light sweep */}
                 <motion.div
