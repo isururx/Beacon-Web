@@ -39,6 +39,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [applicationSearch, setApplicationSearch] = useState("");
 
   const apiBase = process.env.NEXT_PUBLIC_API_URL;
 
@@ -179,6 +180,12 @@ export default function AdminPage() {
   }
 
   const assignedMemberIds = new Set(assignments.map((item) => item.member_id));
+  const filteredApplications = applications.filter((app) => {
+    const query = applicationSearch.trim().toLowerCase();
+    if (!query) return true;
+    return [app.name_with_initials, app.first_name, app.middle_name, app.last_name, app.email, app.student_id, app.faculty]
+      .some((value) => (value || "").toLowerCase().includes(query));
+  });
 
   return (
     <main className="min-h-screen bg-transparent px-0 py-0 text-slate-900">
@@ -196,17 +203,20 @@ export default function AdminPage() {
         {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading admin workspace...</div> :
           tab === "applications" ? (
             <section>
-              <div className="mb-5 flex items-end justify-between">
-                <div><h2 className="text-xl font-semibold">Pending applications</h2><p className="mt-1 text-sm text-slate-500">Shared review queue · {applications.length} awaiting review</p></div>
-                <button onClick={() => void loadApplications()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Refresh</button>
+              <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div><h2 className="text-xl font-semibold">Pending applications</h2><p className="mt-1 text-sm text-slate-500">{applications.length} awaiting review · {filteredApplications.length} shown</p></div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input value={applicationSearch} onChange={(event) => setApplicationSearch(event.target.value)} placeholder="Search name, email, student ID or faculty" aria-label="Search membership applications" className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 sm:w-80" />
+                  <button onClick={() => void loadApplications()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Refresh queue</button>
+                </div>
               </div>
-              {applications.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">There are no pending membership applications.</div> :
+              {applications.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">There are no pending membership applications.</div> : filteredApplications.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">No applications match your search. Try another name, email, student ID or faculty.</div> :
                 <div className="space-y-5">
-                  {applications.map((app) => (
+                  {filteredApplications.map((app) => (
                     <article key={app.id} className="rounded-2xl border border-slate-200 bg-white p-6">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div><h3 className="text-lg font-semibold">{app.name_with_initials}</h3><p className="mt-1 text-sm text-slate-500">{app.first_name} {app.middle_name || ""} {app.last_name}</p></div>
-                        <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">PENDING</span>
+                        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">PENDING</span>
                       </div>
                       <dl className="mt-5 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                         <div><dt className="text-xs text-slate-500">Email</dt><dd className="mt-1 break-all">{app.email}</dd></div>
@@ -221,8 +231,8 @@ export default function AdminPage() {
                         <label className="mb-2 block text-xs font-medium text-slate-500">Rejection reason (required only when rejecting)</label>
                         <textarea value={rejectionReasons[app.id] || ""} onChange={(event) => setRejectionReasons((current) => ({ ...current, [app.id]: event.target.value }))} rows={2} placeholder="Explain why this application is being rejected..." className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-400" />
                         <div className="mt-4 flex flex-wrap justify-end gap-3">
-                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "reject")} className="rounded-xl border border-red-400/30 px-5 py-2.5 text-sm font-semibold text-red-200 hover:bg-red-400/10 disabled:opacity-50">Reject application</button>
-                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "approve")} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{busy === app.id ? "Processing..." : "Approve application"}</button>
+                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "reject")} className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Reject application</button>
+                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "approve")} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">{busy === app.id ? "Processing..." : "Approve application"}</button>
                         </div>
                       </div>
                     </article>
