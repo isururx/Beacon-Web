@@ -34,6 +34,9 @@ export default function MembersWorkspacePage() {
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<Member | null>(null);
   const [form, setForm] = useState<EditForm | null>(null);
+  const [passwordMember, setPasswordMember] = useState<Member | null>(null);
+  const [temporaryPassword, setTemporaryPassword] = useState("");
+  const [confirmTemporaryPassword, setConfirmTemporaryPassword] = useState("");
 
   const apiBase = process.env.NEXT_PUBLIC_API_URL;
   const api = useCallback(async (path: string, init: RequestInit = {}) => {
@@ -125,15 +128,17 @@ export default function MembersWorkspacePage() {
     } finally { setBusy(""); }
   }
 
-  async function sendPasswordReset(member: Member) {
-    if (!window.confirm(`Send a password reset email to ${member.email}?`)) return;
-    setBusy(member.id); setError(""); setNotice("");
+  async function setTemporaryMemberPassword() {
+    if (!passwordMember) return;
+    if (temporaryPassword.length < 12) { setError("Temporary password must contain at least 12 characters."); return; }
+    if (temporaryPassword !== confirmTemporaryPassword) { setError("The passwords do not match."); return; }
+    setBusy(passwordMember.id); setError(""); setNotice("");
     try {
-      const result = await api(`/${member.id}/password-reset`, { method: "POST" });
-      setNotice(result.message || `Password reset email requested for ${member.email}.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to request password reset.");
-    } finally { setBusy(""); }
+      const result = await api("/" + passwordMember.id + "/password", { method: "POST", body: JSON.stringify({ temporary_password: temporaryPassword }) });
+      setNotice(result.message || "Temporary password sent successfully.");
+      setPasswordMember(null); setTemporaryPassword(""); setConfirmTemporaryPassword("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to set the temporary password."); }
+    finally { setBusy(""); }
   }
 
   const activeCount = members.filter((member) => member.account_status === "active").length;
@@ -179,7 +184,7 @@ export default function MembersWorkspacePage() {
                   <td className="px-3 py-4 text-sm font-semibold text-slate-600">{member.student_id}</td>
                   <td className="px-3 py-4 text-sm text-slate-600">{member.faculty}</td>
                   <td className="px-3 py-4"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${member.account_status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{member.account_status}</span></td>
-                  <td className="px-3 py-4"><div className="flex justify-end gap-2"><button onClick={() => startEdit(member)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">Edit</button><button disabled={busy === member.id} onClick={() => void sendPasswordReset(member)} className="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">Reset password</button><button disabled={busy === member.id} onClick={() => void changeStatus(member)} className={`rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${member.account_status === "active" ? "border-red-200 text-red-600 hover:bg-red-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}>{busy === member.id ? "Saving…" : member.account_status === "active" ? "Deactivate" : "Reactivate"}</button></div></td>
+                  <td className="px-3 py-4"><div className="flex justify-end gap-2"><button onClick={() => startEdit(member)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">Edit</button><button disabled={busy === member.id} onClick={() => { setPasswordMember(member); setTemporaryPassword(""); setConfirmTemporaryPassword(""); setError(""); }} className="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">Change password</button><button disabled={busy === member.id} onClick={() => void changeStatus(member)} className={`rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${member.account_status === "active" ? "border-red-200 text-red-600 hover:bg-red-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}>{busy === member.id ? "Saving…" : member.account_status === "active" ? "Deactivate" : "Reactivate"}</button></div></td>
                 </tr>)}
               </tbody>
             </table>
@@ -188,6 +193,22 @@ export default function MembersWorkspacePage() {
         <p className="mt-4 text-xs text-slate-400">Showing {visibleMembers.length} of {members.length} members.</p>
       </div>
 
+      {passwordMember && <div className="fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="temporary-password-title">
+        <div className="my-8 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-sky-700">Account security</p>
+          <h2 id="temporary-password-title" className="mt-1 text-xl font-extrabold text-slate-900">Set temporary password</h2>
+          <p className="mt-2 text-sm text-slate-500">A temporary password will be emailed to {passwordMember.email}. The member must change it before accessing Beacon.</p>
+          <div className="mt-5 space-y-4">
+            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-500">Temporary password</span><input type="password" autoComplete="new-password" minLength={12} className={inputClass} value={temporaryPassword} onChange={(event) => setTemporaryPassword(event.target.value)} /></label>
+            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-500">Confirm temporary password</span><input type="password" autoComplete="new-password" minLength={12} className={inputClass} value={confirmTemporaryPassword} onChange={(event) => setConfirmTemporaryPassword(event.target.value)} /></label>
+            <p className="text-xs text-amber-700">Use a unique, strong temporary password. It will be sent by email, so the member should replace it immediately.</p>
+          </div>
+          <div className="mt-7 flex flex-wrap justify-end gap-3">
+            <button onClick={() => setPasswordMember(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+            <button disabled={busy === passwordMember.id || temporaryPassword.length < 12 || temporaryPassword !== confirmTemporaryPassword} onClick={() => void setTemporaryMemberPassword()} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50">{busy === passwordMember.id ? "Sending…" : "Set password & email member"}</button>
+          </div>
+        </div>
+      </div>}
       {editing && form && <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="edit-member-title">
         <div className="my-8 w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
           <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-sky-700">Member profile</p><h2 id="edit-member-title" className="mt-1 text-xl font-extrabold text-slate-900">Edit member details</h2><p className="mt-1 text-sm text-slate-500">{editing.email}</p></div><button onClick={() => setEditing(null)} aria-label="Close" className="rounded-lg px-2 py-1 text-xl text-slate-400 hover:bg-slate-100">×</button></div>
