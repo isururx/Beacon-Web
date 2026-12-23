@@ -50,7 +50,7 @@ export default function TournamentOverview({
             </motion.p>
 
             <div className="relative my-2 w-full">
-              <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.65, delay: 0.25, ease: "easeOut" }} className="absolute left-1/2 top-1/2 h-[72%] w-[110%] -translate-x-1/2 -translate-y-1/2 -skew-x-12 border-y border-cyan-300/30 bg-blue-500/[0.07]" />
+              <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.65, delay: 0.25, ease: "easeOut" }} className="absolute left-1/2 top-1/2 h-[72%] w-[96%] -translate-x-1/2 -translate-y-1/2 -skew-x-12 border-y border-cyan-300/30 bg-blue-500/[0.07]" />
               <motion.h2
                 initial={{ opacity: 0, y: 55, scale: 0.78, skewX: -9 }}
                 animate={{ opacity: 1, y: 0, scale: 1, skewX: 0 }}
