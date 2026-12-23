@@ -11,7 +11,7 @@ type TopFivePodiumProps = {
 const podiumConfig = {
   1: {
     height: "h-44 sm:h-52 md:h-64",
-    width: "w-[38%] md:w-[190px]",
+    width: "w-[34%] md:w-[190px]",
     label: "CHAMPION",
     glow: "bg-blue-400",
     border: "border-blue-300/30",
@@ -21,7 +21,7 @@ const podiumConfig = {
 
   2: {
     height: "h-32 sm:h-40 md:h-48",
-    width: "w-[29%] md:w-[160px]",
+    width: "w-[28%] md:w-[160px]",
     label: "2ND PLACE",
     glow: "bg-slate-300",
     border: "border-white/20",
@@ -31,7 +31,7 @@ const podiumConfig = {
 
   3: {
     height: "h-28 sm:h-32 md:h-40",
-    width: "w-[29%] md:w-[160px]",
+    width: "w-[28%] md:w-[160px]",
     label: "3RD PLACE",
     glow: "bg-cyan-400",
     border: "border-cyan-300/20",
@@ -218,7 +218,7 @@ export default function TopFivePodium({
             <div className="flex min-w-0 items-center gap-3">
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/10">
                 <img
-                  src={selectedFaculty.logo}
+                  src={selectedFaculty.logo || undefined}
                   alt=""
                   className="h-full w-full object-cover"
                 />
@@ -390,7 +390,7 @@ function PodiumPlace({
 
         {/* Faculty image */}
         <img
-          src={faculty.logo}
+          src={faculty.logo || undefined}
           alt=""
           className="relative h-full w-full object-cover"
         />
@@ -529,7 +529,7 @@ function SecondaryFaculty({
         {/* Faculty image */}
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
           <img
-            src={faculty.logo}
+            src={faculty.logo || undefined}
             alt=""
             className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
           />

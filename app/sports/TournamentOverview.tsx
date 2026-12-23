@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import FacultyPointsTable from "./FacultyPointsTable";
 import TopFivePodium from "./TopFivePodium";
+import LiveScoreBanner from "./LiveScoreBanner";
 import type { Tournament } from "@/app/data/sports";
 
 type TournamentOverviewProps = {
@@ -49,12 +50,12 @@ export default function TournamentOverview({
             </motion.p>
 
             <div className="relative my-2 w-full">
-              <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.65, delay: 0.25, ease: "easeOut" }} className="absolute left-1/2 top-1/2 h-[72%] w-[110%] -translate-x-1/2 -translate-y-1/2 -skew-x-12 border-y border-cyan-300/30 bg-blue-500/[0.07]" />
+              <motion.div aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.65, delay: 0.25, ease: "easeOut" }} className="absolute left-1/2 top-1/2 h-[72%] w-[96%] -translate-x-1/2 -translate-y-1/2 -skew-x-12 border-y border-cyan-300/30 bg-blue-500/[0.07]" />
               <motion.h2
                 initial={{ opacity: 0, y: 55, scale: 0.78, skewX: -9 }}
                 animate={{ opacity: 1, y: 0, scale: 1, skewX: 0 }}
                 transition={{ type: "spring", stiffness: 105, damping: 14, delay: 0.2 }}
-                className="sports-font relative z-10 whitespace-nowrap text-[clamp(5.2rem,19vw,13rem)] font-bold leading-[0.86] tracking-[0.015em] text-white [text-shadow:0_4px_0_#124b91,0_9px_0_#082b58,0_0_28px_rgba(56,189,248,0.85),0_0_70px_rgba(37,99,235,0.55)]"
+                className="sports-font relative z-10 block w-full max-w-full whitespace-nowrap text-center text-[clamp(2.6rem,14vw,13rem)] font-bold leading-[0.9] tracking-[0.01em] text-white [text-shadow:0_4px_0_#124b91,0_9px_0_#082b58,0_0_28px_rgba(56,189,248,0.85),0_0_70px_rgba(37,99,235,0.55)]"
               >
                 GAME ON
               </motion.h2>
@@ -157,17 +158,7 @@ export default function TournamentOverview({
                       },
                     },
                   }}
-                  className="sports-font
-                    relative
-                    max-w-full
-                    whitespace-nowrap
-                    text-[clamp(2.2rem,10vw,8rem)]
-                    font-semibold
-                    uppercase
-                    leading-[0.88]
-                    tracking-[-0.025em]
-                    text-white
-                  "
+                  className="sports-font relative block w-full max-w-full whitespace-normal break-words text-[clamp(1.65rem,8vw,8rem)] font-semibold uppercase leading-[0.95] tracking-[-0.04em] text-white"
                 >
                   <span className="relative inline-block bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">{tournament.name}</span>
                 </motion.h1>
@@ -239,6 +230,8 @@ export default function TournamentOverview({
             </motion.div>
           </div>
         </div>
+
+        <LiveScoreBanner />
 
         {/* =======================================================
             MAIN TOURNAMENT OVERVIEW
