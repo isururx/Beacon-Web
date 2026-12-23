@@ -39,6 +39,7 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [applicationSearch, setApplicationSearch] = useState("");
 
   const apiBase = process.env.NEXT_PUBLIC_API_URL;
 
@@ -144,6 +145,12 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
     (member) => member.student_id.trim().toLowerCase() === memberStudentId.trim().toLowerCase()
   );
   const alreadyAssigned = matchedMember ? assignedMemberIds.has(matchedMember.id) : false;
+  const filteredApplications = applications.filter((app) => {
+    const query = applicationSearch.trim().toLowerCase();
+    if (!query) return true;
+    return [app.name_with_initials, app.first_name, app.middle_name, app.last_name, app.email, app.student_id, app.faculty]
+      .some((value) => (value || "").toLowerCase().includes(query));
+  });
 
   async function assignMember() {
     if (!selectedFunction || !matchedMember || alreadyAssigned) return;
@@ -196,13 +203,16 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
         {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading workspace...</div> :
           tab === "applications" ? (
             <section>
-              <div className="mb-5 flex items-end justify-between">
-                <div><h2 className="text-xl font-semibold">Pending applications</h2><p className="mt-1 text-sm text-slate-500">Shared review queue · {applications.length} awaiting review</p></div>
-                <button onClick={() => void loadApplications()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Refresh</button>
+              <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div><h2 className="text-xl font-semibold">Pending applications</h2><p className="mt-1 text-sm text-slate-500">{applications.length} awaiting review · {filteredApplications.length} shown</p></div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input value={applicationSearch} onChange={(event) => setApplicationSearch(event.target.value)} placeholder="Search name, email, student ID or faculty" aria-label="Search membership applications" className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 sm:w-80" />
+                  <button onClick={() => void loadApplications()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Refresh queue</button>
+                </div>
               </div>
-              {applications.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">There are no pending membership applications.</div> :
+              {applications.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">There are no pending membership applications.</div> : filteredApplications.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">No applications match your search. Try another name, email, student ID or faculty.</div> :
                 <div className="space-y-5">
-                  {applications.map((app) => (
+                  {filteredApplications.map((app) => (
                     <article key={app.id} className="rounded-2xl border border-slate-200 bg-white p-6">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div><h3 className="text-lg font-semibold">{app.name_with_initials}</h3><p className="mt-1 text-sm text-slate-500">{app.first_name} {app.middle_name || ""} {app.last_name}</p></div>
