@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap");
 
 :root {
   --background: #ffffff;
@@ -43,7 +44,7 @@ body {
 
 /* Shared dashboard visual system */
 .dashboard-shell {
-  font-family: var(--font-navbar), "Segoe UI", sans-serif;
+  font-family: "Google Sans", var(--font-navbar), "Segoe UI", sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
