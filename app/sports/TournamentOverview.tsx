@@ -55,7 +55,7 @@ export default function TournamentOverview({
                 initial={{ opacity: 0, y: 55, scale: 0.78, skewX: -9 }}
                 animate={{ opacity: 1, y: 0, scale: 1, skewX: 0 }}
                 transition={{ type: "spring", stiffness: 105, damping: 14, delay: 0.2 }}
-                className="sports-font relative z-10 whitespace-nowrap text-[clamp(5.2rem,19vw,13rem)] font-bold leading-[0.86] tracking-[0.015em] text-white [text-shadow:0_4px_0_#124b91,0_9px_0_#082b58,0_0_28px_rgba(56,189,248,0.85),0_0_70px_rgba(37,99,235,0.55)]"
+                className="sports-font relative z-10 block w-full max-w-full whitespace-nowrap text-center text-[clamp(2.6rem,14vw,13rem)] font-bold leading-[0.9] tracking-[0.01em] text-white [text-shadow:0_4px_0_#124b91,0_9px_0_#082b58,0_0_28px_rgba(56,189,248,0.85),0_0_70px_rgba(37,99,235,0.55)]"
               >
                 GAME ON
               </motion.h2>
