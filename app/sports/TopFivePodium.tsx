@@ -218,7 +218,7 @@ export default function TopFivePodium({
             <div className="flex min-w-0 items-center gap-3">
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/10">
                 <img
-                  src={selectedFaculty.logo}
+                  src={selectedFaculty.logo || undefined}
                   alt=""
                   className="h-full w-full object-cover"
                 />
@@ -390,7 +390,7 @@ function PodiumPlace({
 
         {/* Faculty image */}
         <img
-          src={faculty.logo}
+          src={faculty.logo || undefined}
           alt=""
           className="relative h-full w-full object-cover"
         />
@@ -529,7 +529,7 @@ function SecondaryFaculty({
         {/* Faculty image */}
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/5">
           <img
-            src={faculty.logo}
+            src={faculty.logo || undefined}
             alt=""
             className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
           />
