@@ -18,6 +18,8 @@ export type FacultyStanding = {
   shortName: string;
   logo: string;
   points: number;
+  menPoints?: number;
+  womenPoints?: number;
   played: number;
   won: number;
   lost: number;
@@ -565,4 +567,19 @@ export const tournament: Tournament = {
       },
     },
   ],
+};
+
+export type PublicSportsMatch = {
+  id: string;
+  sport: string;
+  category: string | null;
+  faculty_a: string | null;
+  faculty_b: string | null;
+  score_a: string | null;
+  score_b: string | null;
+  faculty_points: { faculty_id: string; faculty_name: string; men_points: number; women_points: number }[] | null;
+  match_date: string;
+  venue: string;
+  status: string;
+  notes: string | null;
 };

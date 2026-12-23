@@ -27,10 +27,16 @@ body {
       transparent 40%
     ),
     #020817;
-
   color: white;
 }
 
 .navbar-font {
   font-family: var(--font-navbar), Arial, sans-serif;
+}
+
+.sports-font {
+  font-family: var(--font-sports), Impact, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
 }

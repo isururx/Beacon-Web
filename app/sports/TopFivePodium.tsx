@@ -63,7 +63,7 @@ export default function TopFivePodium({
   const fifth = topFive[4];
 
   return (
-    <div className="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.035] backdrop-blur-xl">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.035] backdrop-blur-xl">
       {/* ===================================================== */}
       {/* BACKGROUND ATMOSPHERE */}
       {/* ===================================================== */}
@@ -135,7 +135,7 @@ export default function TopFivePodium({
       {/* PODIUM AREA */}
       {/* ===================================================== */}
 
-      <div className="relative z-10 min-w-0 px-3 pb-8 pt-16 sm:px-4 md:px-8 md:pt-20">
+      <div className="relative z-10 min-w-0 px-3 pb-6 pt-8 sm:px-4 md:px-8 md:pb-7 md:pt-10">
         {/* Spotlight beam */}
         <div className="pointer-events-none absolute left-1/2 top-5 h-[320px] w-[240px] -translate-x-1/2 bg-gradient-to-b from-blue-300/[0.08] via-blue-400/[0.025] to-transparent blur-xl [clip-path:polygon(35%_0,65%_0,100%_100%,0_100%)]" />
 
