@@ -20,7 +20,7 @@ type Applicant = {
 };
 
 type SystemFunction = { id: string; key: string; name: string; description: string; is_active: boolean };
-type Member = { id: string; full_name: string; email: string; role: string };
+type Member = { id: string; full_name: string; email: string; role: string; student_id: string };
 type Assignment = { id: string; member_id: string; assigned_by: string };
 
 type Tab = "applications" | "functions";
@@ -33,7 +33,7 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
   const [members, setMembers] = useState<Member[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [selectedFunction, setSelectedFunction] = useState("");
-  const [selectedMember, setSelectedMember] = useState("");
+  const [memberStudentId, setMemberStudentId] = useState("");
   const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -138,18 +138,24 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
     }
   }
 
+  const matchedMember = members.find(
+    (member) => member.student_id.trim().toLowerCase() === memberStudentId.trim().toLowerCase()
+  );
+  const alreadyAssigned = matchedMember ? assignedMemberIds.has(matchedMember.id) : false;
+
   async function assignMember() {
-    if (!selectedFunction || !selectedMember) return;
+    if (!selectedFunction || !matchedMember || alreadyAssigned) return;
     setBusy("assignment");
     setError("");
     setNotice("");
     try {
       await api(`/functions/${selectedFunction}/assignments`, {
         method: "POST",
-        body: JSON.stringify({ member_id: selectedMember }),
+        body: JSON.stringify({ member_id: matchedMember.id }),
       });
       await loadAssignments(selectedFunction);
-      setNotice("Function assigned successfully.");
+      setMemberStudentId("");
+      setNotice(`Function assigned to ${matchedMember.full_name}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to assign function.");
     } finally {
@@ -234,12 +240,20 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
                   </select>
                   {functions.find((item) => item.key === selectedFunction) && <p className="mt-3 text-sm text-slate-500">{functions.find((item) => item.key === selectedFunction)?.description}</p>}
                   <div className="mt-6 border-t border-slate-200 pt-5">
-                    <label className="mb-2 block text-sm text-slate-600">Assign to member</label>
-                    <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900">
-                      <option value="">Select a member</option>
-                      {members.filter((member) => !assignedMemberIds.has(member.id)).map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}
-                    </select>
-                    <button disabled={!selectedMember || !selectedFunction || busy === "assignment"} onClick={() => void assignMember()} className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{busy === "assignment" ? "Assigning..." : "Assign function"}</button>
+                    <label htmlFor="member-student-id" className="mb-2 block text-sm text-slate-600">Member student ID</label>
+                    <input id="member-student-id" type="text" value={memberStudentId} onChange={(event) => setMemberStudentId(event.target.value)} placeholder="Enter student ID" autoComplete="off" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-400" />
+                    {memberStudentId.trim() && (
+                      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                        {matchedMember ? (
+                          <>
+                            <p className="font-semibold text-slate-800">{matchedMember.full_name}</p>
+                            <p className="mt-1 text-xs text-slate-500">{matchedMember.email} · {matchedMember.role}</p>
+                            {alreadyAssigned && <p className="mt-2 text-xs font-medium text-amber-700">This member already has this function assigned.</p>}
+                          </>
+                        ) : <p className="text-xs text-slate-500">No active member found with this student ID.</p>}
+                      </div>
+                    )}
+                    <button disabled={!matchedMember || alreadyAssigned || !selectedFunction || busy === "assignment"} onClick={() => void assignMember()} className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{busy === "assignment" ? "Assigning..." : "Assign function"}</button>
                   </div>
                 </div>
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
