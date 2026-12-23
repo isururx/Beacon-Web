@@ -39,8 +39,7 @@ export default async function SportsPage() {
   const completed = data.matches.filter((match) => match.status === "completed");
   const upcoming = data.matches.filter((match) => match.status === "upcoming");
 
-
-  return <main className="min-h-screen bg-[#061426] text-white">
+  return <main className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#061426] text-white">
     <TournamentOverview tournament={tournament} />
     <RecentMatches matches={completed} />
     <UpcomingMatches matches={upcoming} />
