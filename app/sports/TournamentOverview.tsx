@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import FacultyPointsTable from "./FacultyPointsTable";
 import TopFivePodium from "./TopFivePodium";
+import LiveScoreBanner from "./LiveScoreBanner";
 import type { Tournament } from "@/app/data/sports";
 
 type TournamentOverviewProps = {
@@ -239,6 +240,8 @@ export default function TournamentOverview({
             </motion.div>
           </div>
         </div>
+
+        <LiveScoreBanner />
 
         {/* =======================================================
             MAIN TOURNAMENT OVERVIEW
