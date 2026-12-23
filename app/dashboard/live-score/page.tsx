@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { getAccessToken } from "@/lib/auth";
 
 type Standing = { id: string; faculty_name: string; short_name: string };
@@ -106,9 +107,7 @@ export default function LiveScorePage() {
   }
 
   return <div className="mx-auto max-w-5xl">
-    <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Workspace / Match operations</p><h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Live Score Control</h1><p className="mt-2 text-sm text-slate-500">A fast, stadium-ready scoring console. Activate a match to publish it instantly.</p></div>
-    {error && <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">{error}</div>}
-    {notice && <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">{notice}</div>}
+    <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Workspace / Match operations</p><h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Live Score Control</h1></div>
 
     {!active ? <form onSubmit={activate} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <div className="mb-6 flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-2xl">🏟️</span><div><h2 className="text-xl font-extrabold text-slate-900">Set up live match</h2><p className="text-sm text-slate-500">Choose the match details, then go live.</p></div></div>
@@ -120,13 +119,24 @@ export default function LiveScorePage() {
         <label className="text-xs font-bold text-slate-600 sm:col-span-2">VENUE (OPTIONAL)<input value={venue} onChange={e=>setVenue(e.target.value)} placeholder="e.g. University Grounds" className={inputClass+" mt-2"}/></label>
       </div>
       <button disabled={busy || !sport.trim() || !facultyA || !facultyB} className={primaryButton+" mt-6 w-full sm:w-auto"}>{busy ? "Activating…" : "●  ACTIVATE LIVE SCORE"}</button>
-    </form> : <section className="overflow-hidden rounded-3xl border border-slate-800 bg-[#071426] text-white shadow-2xl">
+    </form> : <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-[#071426] text-white shadow-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-white/[0.035] px-5 py-4"><div><p className="text-[10px] font-black uppercase tracking-[0.24em] text-cyan-300">{active.sport} · {active.stage}</p><p className="mt-1 text-xs text-white/45">{active.venue || "Live from the stadium"}</p></div><span className="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-red-300"><span className="h-2 w-2 animate-pulse rounded-full bg-red-400"/> LIVE</span></div>
       <div className="grid grid-cols-2 divide-x divide-white/10">
-        {[{side:"a" as const,name:active.faculty_a_name,score:active.score_a},{side:"b" as const,name:active.faculty_b_name,score:active.score_b}].map(team=><div key={team.side} className="p-4 text-center sm:p-7"><p className="min-h-10 text-xs font-bold uppercase leading-5 tracking-wide text-white/70 sm:text-sm">{team.name}</p><p className="sports-font my-3 text-7xl font-bold leading-none text-white sm:text-8xl">{team.score}</p><div className="grid grid-cols-2 gap-2"><button disabled={busy || !/^\d+$/.test(String(team.score)) || Number(team.score)===0} onClick={()=>void adjust(team.side,-1)} className="min-h-14 rounded-2xl border border-white/15 bg-white/[0.06] text-2xl font-black transition active:scale-95 disabled:opacity-30">−</button><button disabled={busy || !/^\d+$/.test(String(team.score)) || Number(team.score)>=999} onClick={()=>void adjust(team.side,1)} className="min-h-14 rounded-2xl bg-cyan-400 text-3xl font-black text-slate-950 shadow-lg shadow-cyan-400/20 transition active:scale-95">+</button></div><p className="mt-2 text-[9px] font-bold uppercase tracking-[0.2em] text-white/35">Tap to update</p></div>)}
+        {[{side:"a" as const,name:active.faculty_a_name,score:active.score_a},{side:"b" as const,name:active.faculty_b_name,score:active.score_b}].map(team=><div key={team.side} className="p-4 text-center sm:p-7"><p className="min-h-10 text-xs font-bold uppercase leading-5 tracking-wide text-white/70 sm:text-sm">{team.name}</p><motion.p key={team.score} initial={{ scale: 0.72, opacity: 0, filter: "blur(8px)" }} animate={{ scale: [1.12, 1], opacity: 1, filter: "blur(0px)" }} transition={{ duration: 0.42, ease: [0.2, 0.8, 0.2, 1] }} className="sports-font my-3 text-7xl font-bold leading-none text-white sm:text-8xl">{team.score}</motion.p><div className="grid grid-cols-2 gap-2"><button disabled={busy || !/^\d+$/.test(String(team.score)) || Number(team.score)===0} onClick={()=>void adjust(team.side,-1)} className="min-h-14 rounded-2xl border border-white/15 bg-white/[0.06] text-2xl font-black transition active:scale-95 disabled:opacity-30">−</button><button disabled={busy || !/^\d+$/.test(String(team.score)) || Number(team.score)>=999} onClick={()=>void adjust(team.side,1)} className="min-h-14 rounded-2xl bg-cyan-400 text-3xl font-black text-slate-950 shadow-lg shadow-cyan-400/20 transition active:scale-95 disabled:opacity-30">+</button></div><p className="mt-2 text-[9px] font-bold uppercase tracking-[0.2em] text-white/35">Tap to update</p></div>)}
       </div>
       <div className="border-t border-white/10 bg-black/20 p-4 sm:p-5"><div className="mb-3 flex items-center justify-between"><p className="text-xs font-bold uppercase tracking-widest text-white/60">Manual score entry</p><button onClick={()=>{setManualA(String(active.score_a));setManualB(String(active.score_b));}} className="text-xs font-semibold text-cyan-300">Reset fields</button></div><div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2"><input aria-label={active.faculty_a_name+" score"} type="text" maxLength={40} value={manualA} onChange={e=>setManualA(e.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.07] px-3 py-3 text-center text-2xl font-black text-white outline-none focus:border-cyan-300"/><span className="text-xs font-black text-white/30">VS</span><input aria-label={active.faculty_b_name+" score"} type="text" maxLength={40} value={manualB} onChange={e=>setManualB(e.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.07] px-3 py-3 text-center text-2xl font-black text-white outline-none focus:border-cyan-300"/></div><button disabled={busy} onClick={()=>void saveManual()} className="mt-3 w-full rounded-xl bg-white px-4 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-cyan-100">{busy ? "Saving…" : "Save manual score"}</button></div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-4"><p className="text-[10px] text-white/35">Score changes publish to the Sports page automatically.</p><button disabled={busy} onClick={()=>void deactivate()} className="rounded-xl border border-red-400/30 px-4 py-2.5 text-xs font-bold text-red-300 transition hover:bg-red-400/10">Deactivate live score</button></div>
+      {busy && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[#04101f]/85 px-6 text-center backdrop-blur-sm" role="status" aria-live="polite">
+        <div className="relative grid h-20 w-20 place-items-center">
+          <motion.span className="absolute inset-0 rounded-full border-2 border-cyan-300/15 border-t-cyan-300" animate={{ rotate: 360 }} transition={{ duration: 0.85, repeat: Infinity, ease: "linear" }}/>
+          <motion.span className="absolute inset-3 rounded-full border-2 border-blue-400/15 border-b-blue-400" animate={{ rotate: -360 }} transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}/>
+          <motion.span className="h-3 w-3 rounded-full bg-cyan-300 shadow-[0_0_24px_rgba(103,232,249,0.9)]" animate={{ scale: [0.8, 1.35, 0.8], opacity: [0.6, 1, 0.6] }} transition={{ duration: 0.8, repeat: Infinity }}/>
+        </div>
+        <div><p className="text-sm font-black uppercase tracking-[0.22em] text-cyan-200">Updating live score</p><p className="mt-2 text-xs text-white/55">Publishing the latest score…</p></div>
+      </motion.div>}
     </section>}
+
+    {error && <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">{error}</div>}
+    {notice && <div role="status" className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">{notice}</div>}
   </div>;
 }
