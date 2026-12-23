@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getAccessToken } from "@/lib/auth";
+import { useSearchParams } from "next/navigation";
 
 type Applicant = {
   id: string;
@@ -267,12 +268,7 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
 
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("applications");
-  useEffect(() => {
-    const syncTab = () => setActiveTab(new URLSearchParams(window.location.search).get("tab") === "functions" ? "functions" : "applications");
-    syncTab();
-    window.addEventListener("popstate", syncTab);
-    return () => window.removeEventListener("popstate", syncTab);
-  }, []);
+  const searchParams = useSearchParams();
+  const activeTab: Tab = searchParams.get("tab") === "functions" ? "functions" : "applications";
   return <AdminWorkspace initialTab={activeTab} />;
 }
