@@ -104,20 +104,19 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
     if (!token) return;
     let active = true;
     async function load() {
-      const results = await Promise.allSettled([loadApplications(), loadFunctionData()]);
-      if (!active) return;
-
-      const failures = results
-        .filter((result): result is PromiseRejectedResult => result.status === "rejected")
-        .map((result) => result.reason instanceof Error ? result.reason.message : "Unable to load admin data.");
-
-      if (failures.length) setError(failures.join(" · "));
-      else setError("");
-      setLoading(false);
+      try {
+        if (initialTab === "applications") await loadApplications();
+        else await loadFunctionData();
+        if (active) setError("");
+      } catch (result) {
+        if (active) setError(result instanceof Error ? result.message : "Unable to load workspace data.");
+      } finally {
+        if (active) setLoading(false);
+      }
     }
     void load();
     return () => { active = false; };
-  }, [token, loadApplications, loadFunctionData]);
+  }, [token, initialTab, loadApplications, loadFunctionData]);
 
   async function decide(applicationId: string, decision: "approve" | "reject") {
     setBusy(applicationId);
