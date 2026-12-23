@@ -138,6 +138,8 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
     }
   }
 
+  const assignedMemberIds = new Set(assignments.map((item) => item.member_id));
+
   const matchedMember = members.find(
     (member) => member.student_id.trim().toLowerCase() === memberStudentId.trim().toLowerCase()
   );
@@ -179,7 +181,6 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
     }
   }
 
-  const assignedMemberIds = new Set(assignments.map((item) => item.member_id));
 
   return (
     <main className="min-h-screen bg-transparent px-0 py-0 text-slate-900">
