@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { clearAdminAccessToken, setAdminAccessToken } from "@/lib/auth";
+import PasswordInput from "@/app/components/PasswordInput";
 
 type LoginResponse = {
   account_type: "admin" | "member";
@@ -88,7 +89,7 @@ export default function LoginPage() {
         </div>
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-200">Password</label>
-          <input className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm outline-none focus:border-blue-400" required autoComplete="current-password" value={password} onChange={setPassword} />
         </div>
         {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
         <button disabled={loading} className="w-full rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-60">{loading ? "Signing in..." : "Sign in"}</button>
