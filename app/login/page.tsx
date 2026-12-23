@@ -60,7 +60,12 @@ export default function LoginPage() {
       });
       if (sessionError) throw new Error(sessionError.message);
 
-      router.replace("/membership/status");
+      const identityResponse = await fetch(`${apiBase}/auth/me`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!identityResponse.ok) throw new Error("Unable to load your account details.");
+      const identity = await identityResponse.json();
+      router.replace(identity.must_change_password ? "/change-password" : "/membership/status");
     } catch (err) {
       clearAdminAccessToken();
       setError(err instanceof Error ? err.message : "Unable to sign in.");
