@@ -1,11 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-export default function RegistrationRecoveryPage() {
+function RegistrationRecoveryForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState(searchParams.get("email") ?? "");
   const [loading, setLoading] = useState(false);
@@ -96,5 +96,13 @@ export default function RegistrationRecoveryPage() {
         </p>
       </section>
     </main>
+  );
+}
+
+export default function RegistrationRecoveryPage() {
+  return (
+    <Suspense fallback={<main className="flex min-h-[80vh] items-center justify-center bg-[#020817] px-5 text-sm text-slate-400">Loading registration recovery...</main>}>
+      <RegistrationRecoveryForm />
+    </Suspense>
   );
 }
