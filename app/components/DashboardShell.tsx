@@ -85,7 +85,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     ?? (pathname === "/admin" ? "Membership review" : pathname === "/dashboard/live-score" ? "Live score" : "Workspace");
 
   return (
-    <div className="dashboard-shell min-h-screen bg-[#f5f7fb] font-["Google_Sans"] text-[#17243a] antialiased">
+    <div className="dashboard-shell min-h-screen bg-[#f5f7fb]  text-[#17243a] antialiased">
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[258px] flex-col bg-[#101b2d] px-5 py-6 text-white shadow-[8px_0_32px_rgba(15,23,42,0.08)] transition-transform duration-300 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <Link href="/dashboard" className="mb-10 flex items-center gap-3 px-2">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#dceafe] text-lg font-black text-[#16345b]">B.</span>
