@@ -40,3 +40,24 @@ body {
   letter-spacing: 0.015em;
   text-transform: uppercase;
 }
+
+/* Shared dashboard visual system */
+.dashboard-shell {
+  font-family: var(--font-navbar), "Segoe UI", sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.dashboard-shell ::selection {
+  background: rgba(59, 130, 246, 0.18);
+  color: #142b4a;
+}
+
+.dashboard-shell button,
+.dashboard-shell a,
+.dashboard-shell input,
+.dashboard-shell select,
+.dashboard-shell textarea {
+  -webkit-tap-highlight-color: transparent;
+}
