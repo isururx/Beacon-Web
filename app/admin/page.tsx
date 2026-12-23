@@ -20,20 +20,20 @@ type Applicant = {
 };
 
 type SystemFunction = { id: string; key: string; name: string; description: string; is_active: boolean };
-type Member = { id: string; full_name: string; email: string; role: string };
+type Member = { id: string; full_name: string; email: string; role: string; student_id: string };
 type Assignment = { id: string; member_id: string; assigned_by: string };
 
 type Tab = "applications" | "functions";
 
-export default function AdminPage() {
-  const [tab, setTab] = useState<Tab>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "functions" ? "functions" : "applications");
+export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "functions" }) {
+  const tab: Tab = initialTab;
   const [token, setToken] = useState("");
   const [applications, setApplications] = useState<Applicant[]>([]);
   const [functions, setFunctions] = useState<SystemFunction[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [selectedFunction, setSelectedFunction] = useState("");
-  const [selectedMember, setSelectedMember] = useState("");
+  const [memberStudentId, setMemberStudentId] = useState("");
   const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -85,10 +85,6 @@ export default function AdminPage() {
   }, [api]);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "functions") setTab("functions");
-  }, []);
-
-  useEffect(() => {
     let active = true;
     async function initialise() {
       try {
@@ -108,20 +104,19 @@ export default function AdminPage() {
     if (!token) return;
     let active = true;
     async function load() {
-      const results = await Promise.allSettled([loadApplications(), loadFunctionData()]);
-      if (!active) return;
-
-      const failures = results
-        .filter((result): result is PromiseRejectedResult => result.status === "rejected")
-        .map((result) => result.reason instanceof Error ? result.reason.message : "Unable to load admin data.");
-
-      if (failures.length) setError(failures.join(" · "));
-      else setError("");
-      setLoading(false);
+      try {
+        if (initialTab === "applications") await loadApplications();
+        else await loadFunctionData();
+        if (active) setError("");
+      } catch (result) {
+        if (active) setError(result instanceof Error ? result.message : "Unable to load workspace data.");
+      } finally {
+        if (active) setLoading(false);
+      }
     }
     void load();
     return () => { active = false; };
-  }, [token, loadApplications, loadFunctionData]);
+  }, [token, initialTab, loadApplications, loadFunctionData]);
 
   async function decide(applicationId: string, decision: "approve" | "reject") {
     setBusy(applicationId);
@@ -144,18 +139,32 @@ export default function AdminPage() {
     }
   }
 
+  const assignedMemberIds = new Set(assignments.map((item) => item.member_id));
+
+  const matchedMember = members.find(
+    (member) => member.student_id.trim().toLowerCase() === memberStudentId.trim().toLowerCase()
+  );
+  const alreadyAssigned = matchedMember ? assignedMemberIds.has(matchedMember.id) : false;
+  const filteredApplications = applications.filter((app) => {
+    const query = applicationSearch.trim().toLowerCase();
+    if (!query) return true;
+    return [app.name_with_initials, app.first_name, app.middle_name, app.last_name, app.email, app.student_id, app.faculty]
+      .some((value) => (value || "").toLowerCase().includes(query));
+  });
+
   async function assignMember() {
-    if (!selectedFunction || !selectedMember) return;
+    if (!selectedFunction || !matchedMember || alreadyAssigned) return;
     setBusy("assignment");
     setError("");
     setNotice("");
     try {
       await api(`/functions/${selectedFunction}/assignments`, {
         method: "POST",
-        body: JSON.stringify({ member_id: selectedMember }),
+        body: JSON.stringify({ member_id: matchedMember.id }),
       });
       await loadAssignments(selectedFunction);
-      setNotice("Function assigned successfully.");
+      setMemberStudentId("");
+      setNotice(`Function assigned to ${matchedMember.full_name}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to assign function.");
     } finally {
@@ -179,28 +188,19 @@ export default function AdminPage() {
     }
   }
 
-  const assignedMemberIds = new Set(assignments.map((item) => item.member_id));
-  const filteredApplications = applications.filter((app) => {
-    const query = applicationSearch.trim().toLowerCase();
-    if (!query) return true;
-    return [app.name_with_initials, app.first_name, app.middle_name, app.last_name, app.email, app.student_id, app.faculty]
-      .some((value) => (value || "").toLowerCase().includes(query));
-  });
 
   return (
     <main className="min-h-screen bg-transparent px-0 py-0 text-slate-900">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Operations</p><h1 className="mt-2 text-2xl font-extrabold text-slate-900">Membership & responsibilities</h1><p className="mt-2 text-sm text-slate-500">Review member applications and manage operational access.</p></div>
+        <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Operations</p><h1 className="mt-2 text-2xl font-extrabold text-slate-900">{initialTab === "applications" ? "Membership review" : "Function assignments"}</h1><p className="mt-2 text-sm text-slate-500">{initialTab === "applications" ? "Review applications and make membership decisions." : "Manage which active members can access Beacon workspace functions."}</p></div>
 
-        <div className="mb-6 flex gap-2 border-b border-slate-200">
-          <button onClick={() => setTab("applications")} className={`border-b-2 px-4 py-3 text-sm font-medium ${tab === "applications" ? "border-blue-400 text-slate-900" : "border-transparent text-slate-500"}`}>Membership applications</button>
-          <button onClick={() => setTab("functions")} className={`border-b-2 px-4 py-3 text-sm font-medium ${tab === "functions" ? "border-blue-400 text-slate-900" : "border-transparent text-slate-500"}`}>Function assignments</button>
-        </div>
 
-        {error && <div className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
-        {notice && <div className="mb-5 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm text-emerald-200">{notice}</div>}
 
-        {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading admin workspace...</div> :
+        {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+        {notice && <div role="status" aria-live="polite" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">{notice}</div>}
+
+        {busy && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/20 p-4 backdrop-blur-[2px]" role="status" aria-live="polite"><div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xl"><span className="h-6 w-6 animate-spin rounded-full border-[3px] border-blue-100 border-t-blue-600"/><div><p className="text-sm font-bold text-slate-900">Updating Beacon</p><p className="text-xs text-slate-500">Syncing with the database…</p></div></div></div>}
+        {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading workspace...</div> :
           tab === "applications" ? (
             <section>
               <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -216,7 +216,7 @@ export default function AdminPage() {
                     <article key={app.id} className="rounded-2xl border border-slate-200 bg-white p-6">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div><h3 className="text-lg font-semibold">{app.name_with_initials}</h3><p className="mt-1 text-sm text-slate-500">{app.first_name} {app.middle_name || ""} {app.last_name}</p></div>
-                        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">PENDING</span>
+                        <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">PENDING</span>
                       </div>
                       <dl className="mt-5 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                         <div><dt className="text-xs text-slate-500">Email</dt><dd className="mt-1 break-all">{app.email}</dd></div>
@@ -231,8 +231,8 @@ export default function AdminPage() {
                         <label className="mb-2 block text-xs font-medium text-slate-500">Rejection reason (required only when rejecting)</label>
                         <textarea value={rejectionReasons[app.id] || ""} onChange={(event) => setRejectionReasons((current) => ({ ...current, [app.id]: event.target.value }))} rows={2} placeholder="Explain why this application is being rejected..." className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-400" />
                         <div className="mt-4 flex flex-wrap justify-end gap-3">
-                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "reject")} className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Reject application</button>
-                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "approve")} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">{busy === app.id ? "Processing..." : "Approve application"}</button>
+                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "reject")} className="rounded-xl border border-red-400/30 px-5 py-2.5 text-sm font-semibold text-red-200 hover:bg-red-400/10 disabled:opacity-50">Reject application</button>
+                          <button disabled={busy === app.id} onClick={() => void decide(app.id, "approve")} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{busy === app.id ? "Processing..." : "Approve application"}</button>
                         </div>
                       </div>
                     </article>
@@ -251,12 +251,20 @@ export default function AdminPage() {
                   </select>
                   {functions.find((item) => item.key === selectedFunction) && <p className="mt-3 text-sm text-slate-500">{functions.find((item) => item.key === selectedFunction)?.description}</p>}
                   <div className="mt-6 border-t border-slate-200 pt-5">
-                    <label className="mb-2 block text-sm text-slate-600">Assign to member</label>
-                    <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900">
-                      <option value="">Select a member</option>
-                      {members.filter((member) => !assignedMemberIds.has(member.id)).map((member) => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}
-                    </select>
-                    <button disabled={!selectedMember || !selectedFunction || busy === "assignment"} onClick={() => void assignMember()} className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{busy === "assignment" ? "Assigning..." : "Assign function"}</button>
+                    <label htmlFor="member-student-id" className="mb-2 block text-sm text-slate-600">Member student ID</label>
+                    <input id="member-student-id" type="text" value={memberStudentId} onChange={(event) => setMemberStudentId(event.target.value)} placeholder="Enter student ID" autoComplete="off" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-400" />
+                    {memberStudentId.trim() && (
+                      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                        {matchedMember ? (
+                          <>
+                            <p className="font-semibold text-slate-800">{matchedMember.full_name}</p>
+                            <p className="mt-1 text-xs text-slate-500">{matchedMember.email} · {matchedMember.role}</p>
+                            {alreadyAssigned && <p className="mt-2 text-xs font-medium text-amber-700">This member already has this function assigned.</p>}
+                          </>
+                        ) : <p className="text-xs text-slate-500">No active member found with this student ID.</p>}
+                      </div>
+                    )}
+                    <button disabled={!matchedMember || alreadyAssigned || !selectedFunction || busy === "assignment"} onClick={() => void assignMember()} className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">{busy === "assignment" ? "Assigning..." : "Assign function"}</button>
                   </div>
                 </div>
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -279,4 +287,9 @@ export default function AdminPage() {
       </div>
     </main>
   );
+}
+
+
+export default function AdminPage() {
+  return <AdminWorkspace initialTab="applications" />;
 }
