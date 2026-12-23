@@ -37,16 +37,30 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         const me = await response.json() as Profile;
         if (!alive) return;
         setProfile(me);
-        if (me.is_admin) setCanReview(true);
-        else {
-          const queue = await fetch(`${apiBase}/admin/membership-applications?status_filter=pending`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          const [sportsAccess, liveScoreAccess] = await Promise.all([
-            fetch(`${apiBase}/sports/admin/access`, { headers: { Authorization: `Bearer ${token}` } }),
-            fetch(`${apiBase}/live-score/admin/access`, { headers: { Authorization: `Bearer ${token}` } }),
+        if (me.is_admin) {
+          setCanReview(true);
+          setCanManageSports(true);
+          setCanManageLiveScore(true);
+        } else {
+          const headers = { Authorization: `Bearer ${token}` };
+          const [reviewAccess, sportsAccess, liveScoreAccess] = await Promise.all([
+            fetch(`${apiBase}/admin/functions/membership_application_review/access`, { headers }),
+            fetch(`${apiBase}/admin/functions/sports_content_management/access`, { headers }),
+            fetch(`${apiBase}/admin/functions/live_score_management/access`, { headers }),
           ]);
-          if (alive) { setCanReview(queue.ok); setCanManageSports(sportsAccess.ok); setCanManageLiveScore(liveScoreAccess.ok); }
+          if (!reviewAccess.ok || !sportsAccess.ok || !liveScoreAccess.ok) {
+            throw new Error("Unable to load feature permissions.");
+          }
+          const [review, sports, liveScore] = await Promise.all([
+            reviewAccess.json(),
+            sportsAccess.json(),
+            liveScoreAccess.json(),
+          ]);
+          if (alive) {
+            setCanReview(review.allowed === true);
+            setCanManageSports(sports.allowed === true);
+            setCanManageLiveScore(liveScore.allowed === true);
+          }
         }
       } catch {
         if (alive) router.replace("/login");
