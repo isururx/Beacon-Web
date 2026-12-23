@@ -25,8 +25,8 @@ type Assignment = { id: string; member_id: string; assigned_by: string };
 
 type Tab = "applications" | "functions";
 
-export default function AdminPage() {
-  const [tab, setTab] = useState<Tab>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "functions" ? "functions" : "applications");
+export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "functions" }) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [token, setToken] = useState("");
   const [applications, setApplications] = useState<Applicant[]>([]);
   const [functions, setFunctions] = useState<SystemFunction[]>([]);
@@ -82,10 +82,6 @@ export default function AdminPage() {
     const data = await api(`/functions/${key}/assignments`);
     setAssignments(data as Assignment[]);
   }, [api]);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tab") === "functions") setTab("functions");
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -183,17 +179,15 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen bg-transparent px-0 py-0 text-slate-900">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Operations</p><h1 className="mt-2 text-2xl font-extrabold text-slate-900">Membership & responsibilities</h1><p className="mt-2 text-sm text-slate-500">Review member applications and manage operational access.</p></div>
+        <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Operations</p><h1 className="mt-2 text-2xl font-extrabold text-slate-900">{initialTab === "applications" ? "Membership review" : "Function assignments"}</h1><p className="mt-2 text-sm text-slate-500">{initialTab === "applications" ? "Review applications and make membership decisions." : "Manage which active members can access Beacon workspace functions."}</p></div>
 
-        <div className="mb-6 flex gap-2 border-b border-slate-200">
-          <button onClick={() => setTab("applications")} className={`border-b-2 px-4 py-3 text-sm font-medium ${tab === "applications" ? "border-blue-400 text-slate-900" : "border-transparent text-slate-500"}`}>Membership applications</button>
-          <button onClick={() => setTab("functions")} className={`border-b-2 px-4 py-3 text-sm font-medium ${tab === "functions" ? "border-blue-400 text-slate-900" : "border-transparent text-slate-500"}`}>Function assignments</button>
-        </div>
 
-        {error && <div className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>}
-        {notice && <div className="mb-5 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm text-emerald-200">{notice}</div>}
 
-        {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading admin workspace...</div> :
+        {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+        {notice && <div role="status" aria-live="polite" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">{notice}</div>}
+
+        {busy && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/20 p-4 backdrop-blur-[2px]" role="status" aria-live="polite"><div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xl"><span className="h-6 w-6 animate-spin rounded-full border-[3px] border-blue-100 border-t-blue-600"/><div><p className="text-sm font-bold text-slate-900">Updating Beacon</p><p className="text-xs text-slate-500">Syncing with the database…</p></div></div></div>}
+        {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading workspace...</div> :
           tab === "applications" ? (
             <section>
               <div className="mb-5 flex items-end justify-between">
