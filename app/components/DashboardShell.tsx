@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getAccessToken, signOutEverywhere } from "@/lib/auth";
 
-type Profile = { id: string; email: string | null; full_name: string; role: string | null; is_admin: boolean; account_type: "admin" | "member" };
+type Profile = { id: string; email: string | null; full_name: string; role: string | null; is_admin: boolean; account_type: "admin" | "member"; must_change_password?: boolean };
 
 const iconMap: Record<string, string> = {
   Overview: "◫", "Membership review": "▤", "Function assignments": "⚙", "Admin activity": "◷",
@@ -36,6 +36,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         if (!response.ok) { await signOutEverywhere(); router.replace("/login"); return; }
         const me = await response.json() as Profile;
         if (!alive) return;
+        if (me.must_change_password) { router.replace("/change-password"); return; }
         setProfile(me);
         if (me.is_admin) setCanReview(true);
         else {
