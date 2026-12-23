@@ -26,7 +26,7 @@ type Assignment = { id: string; member_id: string; assigned_by: string };
 type Tab = "applications" | "functions";
 
 export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "functions" }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const tab: Tab = initialTab;
   const [token, setToken] = useState("");
   const [applications, setApplications] = useState<Applicant[]>([]);
   const [functions, setFunctions] = useState<SystemFunction[]>([]);
