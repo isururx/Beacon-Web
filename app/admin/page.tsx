@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getAccessToken } from "@/lib/auth";
-import { useSearchParams } from "next/navigation";
 
 type Applicant = {
   id: string;
@@ -266,16 +265,6 @@ export function AdminWorkspace({ initialTab }: { initialTab: "applications" | "f
 }
 
 
-function AdminPageContent() {
-  const searchParams = useSearchParams();
-  const activeTab: Tab = searchParams.get("tab") === "functions" ? "functions" : "applications";
-  return <AdminWorkspace initialTab={activeTab} />;
-}
-
 export default function AdminPage() {
-  return (
-    <Suspense fallback={<main className="min-h-screen px-0 py-0"><div className="mx-auto max-w-6xl rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">Loading admin workspace...</div></main>}>
-      <AdminPageContent />
-    </Suspense>
-  );
+  return <AdminWorkspace initialTab="applications" />;
 }
