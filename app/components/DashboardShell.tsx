@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getAccessToken, signOutEverywhere } from "@/lib/auth";
 
 type Profile = { id: string; email: string | null; full_name: string; role: string | null; is_admin: boolean; account_type: "admin" | "member" };
@@ -14,7 +14,6 @@ const iconMap: Record<string, string> = {
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [canReview, setCanReview] = useState(false);
@@ -68,7 +67,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     if (isAdmin || canReview) items.push({ label: "Membership review", href: "/admin" });
     if (isAdmin || canManageSports) items.push({ label: "Sports management", href: "/admin/sports" });
     if (isAdmin || canManageLiveScore) items.push({ label: "Live score", href: "/dashboard/live-score" });
-    if (isAdmin) { items.push({ label: "Function assignments", href: "/admin?tab=functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
+    if (isAdmin) { items.push({ label: "Function assignments", href: "/admin/functions" }); items.push({ label: "Admin activity", href: "/admin/audit-logs" }); }
     if (profile.role) { items.push({ label: "Articles", href: "/dashboard/articles" }); items.push({ label: "Certificates", href: "/dashboard/certificates" }); }
     if (isAdmin) items.push({ label: "Members", href: "/dashboard/members" });
     if (!isAdmin && !profile.role) items.push({ label: "My membership", href: "/membership/status" });
@@ -81,7 +80,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }
 
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || "there";
-  const pageName = nav.find((item) => item.href.split("?")[0] === pathname && (item.href.includes("?tab=functions") ? searchParams.get("tab") === "functions" : item.href === "/admin" ? searchParams.get("tab") !== "functions" : true))?.label
+  const pageName = nav.find((item) => item.href === pathname)?.label
     ?? (pathname === "/admin" ? "Membership review" : pathname === "/dashboard/live-score" ? "Live score" : "Workspace");
 
   return (
@@ -94,7 +93,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
         <nav className="flex flex-col gap-1">
           {loading && !profile ? <div className="px-3 py-3 text-xs text-slate-500">Loading navigation…</div> : nav.map((item) => {
-            const active = pathname === item.href.split("?")[0] && (item.href.includes("?tab=functions") ? searchParams.get("tab") === "functions" : item.href === "/admin" ? searchParams.get("tab") !== "functions" : true);
+            const active = pathname === item.href;
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold transition ${active ? "bg-[#203b60] text-white shadow-[inset_3px_0_0_#76a9fa]" : "text-slate-400 hover:bg-white/[0.06] hover:text-white"}`}>
               <span className={`grid h-6 w-6 place-items-center rounded-lg text-base ${active ? "bg-[#8dbbff]/15 text-[#a9ccff]" : "text-slate-500"}`}>{iconMap[item.label] || "•"}</span>
