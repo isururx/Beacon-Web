@@ -20,6 +20,7 @@ export default function SportsManagementPage() {
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({ sport: "", date: "", time: "", venue: "" });
   const [activeMatch, setActiveMatch] = useState<Match | null>(null);
+  const [editingMatch, setEditingMatch] = useState<Match | null>(null);
   const [eventPoints, setEventPoints] = useState<Record<string, { men: string; women: string }>>({});
 
   const base = process.env.NEXT_PUBLIC_API_URL;
@@ -68,15 +69,17 @@ export default function SportsManagementPage() {
   async function createMatch(event: React.FormEvent) {
     event.preventDefault();
     await run(async () => {
-      await request("/admin/matches", { method: "POST", body: JSON.stringify({ sport: form.sport, venue: form.venue, match_date: new Date(`${form.date}T${form.time}`).toISOString() }) });
+      if (editingMatch) await request("/admin/matches/" + editingMatch.id, { method: "PUT", body: JSON.stringify({ sport: form.sport, venue: form.venue, match_date: new Date(`${form.date}T${form.time}`).toISOString(), ...(editingMatch.status === "completed" ? { faculty_points: editingMatch.faculty_points ?? [] } : {}) }) });
+      else await request("/admin/matches", { method: "POST", body: JSON.stringify({ sport: form.sport, venue: form.venue, match_date: new Date(`${form.date}T${form.time}`).toISOString() }) });
       await load();
-    }, "Sports event scheduled.");
+    }, editingMatch ? "Sports event updated." : "Sports event scheduled.");
     setForm({ sport: "", date: "", time: "", venue: "" });
+    setEditingMatch(null);
   }
 
   function openCompletion(match: Match) {
     setActiveMatch(match);
-    setEventPoints(Object.fromEntries(standings.map((s) => [s.id, { men: "0", women: "0" }])));
+    setEventPoints(Object.fromEntries(standings.map((s) => { const p = match.faculty_points?.find((x) => x.faculty_id === s.id); return [s.id, { men: String(p?.men_points ?? 0), women: String(p?.women_points ?? 0) }]; })));
   }
 
   async function completeMatch() {
