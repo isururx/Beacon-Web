@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 type ActiveScore = {
   id: string; sport: string; stage: string; faculty_a_name: string; faculty_b_name: string;
-  score_a: number; score_b: number; venue: string; is_active: boolean; updated_at: string;
+  score_a: string; score_b: string; venue: string; is_active: boolean; updated_at: string;
 };
 
 export default function LiveScoreBanner() {
