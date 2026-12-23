@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { AdminWorkspace } from "../page";
 
 export default function FunctionAssignmentsPage() {
-  redirect("/admin?tab=functions");
+  return <AdminWorkspace initialTab="functions" />;
 }
