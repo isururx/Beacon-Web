@@ -34,7 +34,7 @@ export default function RegistrationRecoveryPage() {
         type: "signup",
         email: normalizedEmail,
         options: {
-          emailRedirectTo: \`\${window.location.origin}/register/verify\`,
+          emailRedirectTo: `${window.location.origin}/register/verify`,
         },
       });
 
