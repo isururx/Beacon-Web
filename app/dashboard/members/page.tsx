@@ -125,6 +125,17 @@ export default function MembersWorkspacePage() {
     } finally { setBusy(""); }
   }
 
+  async function sendPasswordReset(member: Member) {
+    if (!window.confirm(`Send a password reset email to ${member.email}?`)) return;
+    setBusy(member.id); setError(""); setNotice("");
+    try {
+      const result = await api(`/${member.id}/password-reset`, { method: "POST" });
+      setNotice(result.message || `Password reset email requested for ${member.email}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to request password reset.");
+    } finally { setBusy(""); }
+  }
+
   const activeCount = members.filter((member) => member.account_status === "active").length;
   const deactivatedCount = members.filter((member) => member.account_status === "deactivated").length;
 
@@ -168,7 +179,7 @@ export default function MembersWorkspacePage() {
                   <td className="px-3 py-4 text-sm font-semibold text-slate-600">{member.student_id}</td>
                   <td className="px-3 py-4 text-sm text-slate-600">{member.faculty}</td>
                   <td className="px-3 py-4"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${member.account_status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{member.account_status}</span></td>
-                  <td className="px-3 py-4"><div className="flex justify-end gap-2"><button onClick={() => startEdit(member)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">Edit</button><button disabled={busy === member.id} onClick={() => void changeStatus(member)} className={`rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${member.account_status === "active" ? "border-red-200 text-red-600 hover:bg-red-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}>{busy === member.id ? "Saving…" : member.account_status === "active" ? "Deactivate" : "Reactivate"}</button></div></td>
+                  <td className="px-3 py-4"><div className="flex justify-end gap-2"><button onClick={() => startEdit(member)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">Edit</button><button disabled={busy === member.id} onClick={() => void sendPasswordReset(member)} className="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">Reset password</button><button disabled={busy === member.id} onClick={() => void changeStatus(member)} className={`rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${member.account_status === "active" ? "border-red-200 text-red-600 hover:bg-red-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}>{busy === member.id ? "Saving…" : member.account_status === "active" ? "Deactivate" : "Reactivate"}</button></div></td>
                 </tr>)}
               </tbody>
             </table>
