@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import PasswordInput from "@/app/components/PasswordInput";
 
 const faculties = [
   "Faculty of Arts",
@@ -50,8 +51,6 @@ export default function RegisterPage() {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   function update(field: keyof typeof initialForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -168,8 +167,8 @@ export default function RegisterPage() {
               <div>
                 <label className={labelClass} htmlFor="password">Password *</label>
                 <div className="relative">
-                  <input id="password" className={`${inputClass} pr-16`} required type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="Create a strong password" />
-                  <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-blue-300">{showPassword ? "Hide" : "Show"}</button>
+                  <PasswordInput id="password" className={inputClass} required minLength={8} autoComplete="new-password" value={form.password} onChange={(value) => update("password", value)} placeholder="Create a strong password" />
+                  
                 </div>
                 <ul className="mt-3 space-y-1">
                   {passwordRules.map((rule) => (
@@ -182,8 +181,8 @@ export default function RegisterPage() {
               <div>
                 <label className={labelClass} htmlFor="confirm_password">Confirm password *</label>
                 <div className="relative">
-                  <input id="confirm_password" className={`${inputClass} pr-16`} required type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={form.confirm_password} onChange={(e) => update("confirm_password", e.target.value)} placeholder="Enter password again" />
-                  <button type="button" onClick={() => setShowConfirmPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-blue-300">{showConfirmPassword ? "Hide" : "Show"}</button>
+                  <PasswordInput id="confirm_password" className={inputClass} required minLength={8} autoComplete="new-password" value={form.confirm_password} onChange={(value) => update("confirm_password", value)} placeholder="Enter password again" />
+                  
                 </div>
                 {form.confirm_password && <p className={`mt-2 text-xs ${form.password === form.confirm_password ? "text-emerald-300" : "text-red-300"}`}>{form.password === form.confirm_password ? "Passwords match" : "Passwords do not match"}</p>}
               </div>
