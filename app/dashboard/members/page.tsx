@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAccessToken } from "@/lib/auth";
+import PasswordInput from "@/app/components/PasswordInput";
 
 type Member = {
   id: string;
@@ -130,7 +131,7 @@ export default function MembersWorkspacePage() {
 
   async function setTemporaryMemberPassword() {
     if (!passwordMember) return;
-    if (temporaryPassword.length < 12) { setError("Temporary password must contain at least 12 characters."); return; }
+    if (temporaryPassword.length < 8) { setError("Temporary password must contain at least 8 characters."); return; }
     if (temporaryPassword !== confirmTemporaryPassword) { setError("The passwords do not match."); return; }
     setBusy(passwordMember.id); setError(""); setNotice("");
     try {
@@ -199,8 +200,8 @@ export default function MembersWorkspacePage() {
           <h2 id="temporary-password-title" className="mt-1 text-xl font-extrabold text-slate-900">Set temporary password</h2>
           <p className="mt-2 text-sm text-slate-500">A temporary password will be emailed to {passwordMember.email}. The member must change it before accessing Beacon.</p>
           <div className="mt-5 space-y-4">
-            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-500">Temporary password</span><input type="password" autoComplete="new-password" minLength={12} className={inputClass} value={temporaryPassword} onChange={(event) => setTemporaryPassword(event.target.value)} /></label>
-            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-500">Confirm temporary password</span><input type="password" autoComplete="new-password" minLength={12} className={inputClass} value={confirmTemporaryPassword} onChange={(event) => setConfirmTemporaryPassword(event.target.value)} /></label>
+            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-500">Temporary password</span><PasswordInput autoComplete="new-password" minLength={8} className={inputClass} value={temporaryPassword} onChange={setTemporaryPassword} /></label>
+            <label className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-500">Confirm temporary password</span><PasswordInput autoComplete="new-password" minLength={8} className={inputClass} value={confirmTemporaryPassword} onChange={setConfirmTemporaryPassword} /></label>
             <p className="text-xs text-amber-700">Use a unique, strong temporary password. It will be sent by email, so the member should replace it immediately.</p>
           </div>
           <div className="mt-7 flex flex-wrap justify-end gap-3">
