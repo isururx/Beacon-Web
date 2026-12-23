@@ -37,31 +37,23 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         const me = await response.json() as Profile;
         if (!alive) return;
         if (me.must_change_password) { router.replace("/change-password"); return; }
-        setProfile(me);
+        let allowedFunctions: string[] = [];
         if (me.is_admin) {
-          setCanReview(true);
-          setCanManageSports(true);
-          setCanManageLiveScore(true);
+          allowedFunctions = ["membership_application_review", "sports_content_management", "live_score_management"];
         } else {
-          const headers = { Authorization: `Bearer ${token}` };
-          const [reviewAccess, sportsAccess, liveScoreAccess] = await Promise.all([
-            fetch(`${apiBase}/admin/functions/membership_application_review/access`, { headers }),
-            fetch(`${apiBase}/admin/functions/sports_content_management/access`, { headers }),
-            fetch(`${apiBase}/admin/functions/live_score_management/access`, { headers }),
-          ]);
-          if (!reviewAccess.ok || !sportsAccess.ok || !liveScoreAccess.ok) {
-            throw new Error("Unable to load feature permissions.");
-          }
-          const [review, sports, liveScore] = await Promise.all([
-            reviewAccess.json(),
-            sportsAccess.json(),
-            liveScoreAccess.json(),
-          ]);
-          if (alive) {
-            setCanReview(review.allowed === true);
-            setCanManageSports(sports.allowed === true);
-            setCanManageLiveScore(liveScore.allowed === true);
-          }
+          const accessResponse = await fetch(`${apiBase}/admin/functions/access`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          });
+          if (!accessResponse.ok) throw new Error("Unable to load feature permissions.");
+          const access = await accessResponse.json() as { allowed_functions?: string[] };
+          allowedFunctions = Array.isArray(access.allowed_functions) ? access.allowed_functions : [];
+        }
+        if (alive) {
+          setCanReview(allowedFunctions.includes("membership_application_review"));
+          setCanManageSports(allowedFunctions.includes("sports_content_management"));
+          setCanManageLiveScore(allowedFunctions.includes("live_score_management"));
+          setProfile(me);
         }
       } catch {
         if (alive) router.replace("/login");
@@ -107,7 +99,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         </Link>
         <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
         <nav className="flex flex-col gap-1">
-          {loading && !profile ? <div className="px-3 py-3 text-xs text-slate-500">Loading navigation…</div> : nav.map((item) => {
+          {loading ? <div className="space-y-2 px-1" aria-label="Loading navigation"><div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" /><div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" /><div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" /></div> : nav.map((item) => {
             const active = pathname === item.href;
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold transition ${active ? "bg-[#203b60] text-white shadow-[inset_3px_0_0_#76a9fa]" : "text-slate-400 hover:bg-white/[0.06] hover:text-white"}`}>
