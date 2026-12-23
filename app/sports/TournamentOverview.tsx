@@ -159,7 +159,6 @@ export default function TournamentOverview({
                     },
                   }}
                   className="sports-font relative block w-full max-w-full whitespace-normal break-words text-[clamp(1.65rem,8vw,8rem)] font-semibold uppercase leading-[0.95] tracking-[-0.04em] text-white"
-                  "
                 >
                   <span className="relative inline-block bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">{tournament.name}</span>
                 </motion.h1>
