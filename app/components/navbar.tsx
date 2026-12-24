@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
@@ -31,21 +32,17 @@ export default function Navbar() {
             href="/"
             onClick={closeMenu}
             aria-label="Colombo Beacon home"
-            className="group flex shrink-0 items-center gap-3.5"
+            className="group flex shrink-0 items-center"
           >
-            <span className="relative grid h-[40px] w-[40px] place-items-center">
-              <span className="absolute inset-0 rotate-45 rounded-[14px] border border-cyan-200/45 transition duration-500 group-hover:rotate-[135deg] group-hover:border-cyan-200" />
-              <span className="absolute h-[25px] w-[25px] rounded-full border border-cyan-300/60" />
-              <span className="absolute h-[11px] w-[11px] rounded-full bg-cyan-300 shadow-[0_0_22px_5px_rgba(103,232,249,0.38)]" />
-              <span className="absolute -right-1 top-1 h-2 w-2 rounded-full bg-white" />
-            </span>
-            <span className="flex flex-col">
-              <span className="text-[15px] font-black leading-none tracking-[0.16em] text-white sm:text-[17px]">
-                COLOMBO
-              </span>
-              <span className="mt-[5px] text-[9px] font-semibold leading-none tracking-[0.48em] text-cyan-300">
-                BEACON
-              </span>
+            <span className="relative flex h-[44px] w-[80px] items-center justify-center overflow-hidden sm:h-[52px] sm:w-[96px]">
+              <Image
+                src="/logo/CB logo.png"
+                alt="Colombo Beacon"
+                width={900}
+                height={600}
+                priority
+                className="h-auto w-[260%] max-w-none translate-y-[2.5%] transition-opacity duration-300 group-hover:opacity-90"
+              />
             </span>
           </Link>
 
