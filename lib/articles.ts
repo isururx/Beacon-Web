@@ -1,0 +1,42 @@
+import { getAccessToken } from "@/lib/auth";
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = await getAccessToken();
+  const response = await fetch(`${API_BASE}/articles${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init.headers,
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.detail || "Article request failed");
+  }
+  return response.json();
+}
+
+export type Article = {
+  id: string; title: string; slug: string; excerpt?: string | null; content: string;
+  cover_image_url?: string | null; status: string; view_count: number; like_count: number;
+  is_featured: boolean; review_feedback?: string | null; scheduled_at?: string | null;
+  published_at?: string | null;
+};
+
+export const articleApi = {
+  publicList: () => request<Article[]>(""),
+  mine: () => request<Article[]>("/mine"),
+  save: (payload: { title: string; content: string; excerpt?: string; cover_image_url?: string; is_anonymous?: boolean }) =>
+    request<Article>("", { method: "POST", body: JSON.stringify(payload) }),
+  update: (id: string, payload: { title: string; content: string; excerpt?: string; cover_image_url?: string; is_anonymous?: boolean }) =>
+    request<Article>(`/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+  submit: (id: string) => request<Article>(`/${id}/submit`, { method: "POST" }),
+  reviewQueue: () => request<{ pending_count: number; articles: Article[] }>("/review-queue"),
+  claim: (id: string) => request<{ locked: boolean }>(`/${id}/claim`, { method: "POST" }),
+  decide: (id: string, payload: { decision: "approve" | "reject"; feedback?: string; content?: string; scheduled_at?: string }) =>
+    request<Article>(`/${id}/decision`, { method: "POST", body: JSON.stringify(payload) }),
+};
