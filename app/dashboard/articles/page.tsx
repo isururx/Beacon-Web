@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { articleApi, type Article, type ArticleCategory } from "@/lib/articles";
 
 export default function ArticlesWorkspacePage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<Article[]>([]);
   const [queue, setQueue] = useState<Article[]>([]);
   const [categories, setCategories] = useState<ArticleCategory[]>([]);
@@ -19,6 +22,15 @@ export default function ArticlesWorkspacePage() {
   const [tab, setTab] = useState<"mine" | "review">("mine");
   const [isReviewer, setIsReviewer] = useState(false);
 
+  useEffect(() => {
+    setTab(searchParams.get("view") === "review" ? "review" : "mine");
+  }, [searchParams]);
+
+  function switchTab(next: "mine" | "review") {
+    setTab(next);
+    router.replace(next === "review" ? "/dashboard/articles?view=review" : "/dashboard/articles", { scroll: false });
+  }
+
   const refresh = useCallback(async () => {
     try { setItems(await articleApi.mine()); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not load your articles."); }
@@ -33,7 +45,7 @@ export default function ArticlesWorkspacePage() {
     return () => window.clearTimeout(timer);
   }, [refresh]);
 
-  async function saveDraft() {
+  async function saveDraft(submitImmediately = false) {
     setBusy(true);
     setMessage("");
     const payload = { title: title.trim(), content, category_id: categoryId || undefined };
@@ -44,7 +56,7 @@ export default function ArticlesWorkspacePage() {
       setContent("");
       setCategoryId("");
       setEditingId(null);
-      setMessage(editingId ? "Draft updated." : "Draft saved.");
+      setMessage(submitImmediately ? "Article submitted for approval." : editingId ? "Draft updated." : "Draft saved.");
       await refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save draft.");
@@ -92,8 +104,8 @@ export default function ArticlesWorkspacePage() {
       </header>
       {message && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">{message}</p>}
       <div className="flex gap-2 border-b border-slate-200 pb-3">
-        <button onClick={() => setTab("mine")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "mine" ? "bg-slate-900 text-white" : "text-slate-600"}`}>My articles</button>
-        {isReviewer && <button onClick={() => setTab("review")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "review" ? "bg-slate-900 text-white" : "text-slate-600"}`}>Review queue ({queue.length})</button>}
+        <button onClick={() => switchTab("mine")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "mine" ? "bg-slate-900 text-white" : "text-slate-600"}`}>My articles</button>
+        {isReviewer && <button onClick={() => switchTab("review")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "review" ? "bg-slate-900 text-white" : "text-slate-600"}`}>Review queue ({queue.length})</button>}
       </div>
 
       {tab === "mine" ? (
