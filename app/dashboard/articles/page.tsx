@@ -1,14 +1,137 @@
 "use client";
-import { useEffect,useState } from "react";
-import { articleApi,type Article } from "@/lib/articles";
-export default function ArticlesWorkspacePage(){
- const [items,setItems]=useState<Article[]>([]),[queue,setQueue]=useState<Article[]>([]),[title,setTitle]=useState(""),[content,setContent]=useState(""),[feedback,setFeedback]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[editingId,setEditingId]=useState<string|null>(null),[tab,setTab]=useState<"mine"|"review">("mine");
- async function refresh(){try{setItems(await articleApi.mine())}catch(e){setMessage(e instanceof Error?e.message:"Could not load articles.")}try{setQueue((await articleApi.reviewQueue()).articles)}catch{setQueue([])}}
- useEffect(()=>{void refresh()},[]);
- async function save(){setBusy(true);setMessage("");try{const payload={title,content};if(editingId){await articleApi.update(editingId,payload)}else{await articleApi.save(payload)}setTitle("");setContent("");setEditingId(null);setMessage(editingId?"Draft updated.":"Draft saved.");await refresh()}catch(e){setMessage(e instanceof Error?e.message:"Could not save draft.")}finally{setBusy(false)}}
- async function submit(id:string){try{await articleApi.submit(id);setMessage("Article submitted to the shared approval queue.");await refresh()}catch(e){setMessage(e instanceof Error?e.message:"Submission failed.")}}
- async function decide(a:Article,d:"approve"|"reject"){try{await articleApi.claim(a.id);await articleApi.decide(a.id,{decision:d,feedback:feedback||undefined});setFeedback("");setMessage(d==="approve"?"Article approved.":"Article returned to its author.");await refresh()}catch(e){setMessage(e instanceof Error?e.message:"Review failed.")}}
- return <section className="space-y-8"><header><p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Editorial workspace</p><h1 className="mt-2 text-3xl font-extrabold text-slate-900">Articles</h1><p className="mt-2 text-sm text-slate-500">Write, manage and review stories for Colombo Beacon.</p></header>{message&&<p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">{message}</p>}
- <div className="flex gap-2 border-b border-slate-200 pb-3"><button onClick={()=>setTab("mine")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab==="mine"?"bg-slate-900 text-white":"text-slate-600"}`}>My articles</button><button onClick={()=>setTab("review")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab==="review"?"bg-slate-900 text-white":"text-slate-600"}`}>Review queue ({queue.length})</button></div>
- {tab==="mine"?<div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]"><div className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="text-lg font-bold text-slate-900">{editingId?"Edit your draft":"Start a story"}</h2><label className="mt-5 block text-sm font-semibold text-slate-700">Title</label><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={220} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Give your story a title"/><label className="mt-4 block text-sm font-semibold text-slate-700">Article content</label><textarea value={content} onChange={e=>setContent(e.target.value)} rows={12} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Start writing..."/><p className="mt-2 text-xs text-slate-500">Draft limit: 3 per member.</p><div className="mt-5 flex gap-3"><button disabled={busy||title.trim().length<3} onClick={save} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy?"Saving...":editingId?"Update draft":"Save draft"}</button>{editingId&&<button onClick={()=>{setEditingId(null);setTitle("");setContent("")}} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">Cancel edit</button>}</div></div><div className="space-y-3"><h2 className="font-bold text-slate-900">My articles</h2>{items.length===0&&<p className="rounded-xl bg-white p-5 text-sm text-slate-500">Your drafts and submissions will appear here.</p>}{items.map(a=><div key={a.id} className="rounded-xl border border-slate-200 bg-white p-4"><div className="flex justify-between gap-3"><h3 className="font-semibold text-slate-900">{a.title}</h3><span className="h-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{a.status}</span></div>{a.review_feedback&&<p className="mt-2 text-sm text-rose-700">Feedback: {a.review_feedback}</p>}{["draft","rejected"].includes(a.status)&&<div className="mt-3 flex gap-4"><button onClick={()=>{setEditingId(a.id);setTitle(a.title);setContent(a.content);window.scrollTo({top:0,behavior:"smooth"})}} className="text-sm font-bold text-slate-700">Edit draft</button><button onClick={()=>submit(a.id)} className="text-sm font-bold text-sky-700">Submit for approval →</button></div>}</div>)}</div></div>:<div className="space-y-4"><p className="text-sm text-slate-500">{queue.length} articles waiting for review.</p>{queue.map(a=><div key={a.id} className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-bold text-slate-900">{a.title}</h2><p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm text-slate-600">{a.content}</p><textarea value={feedback} onChange={e=>setFeedback(e.target.value)} rows={2} placeholder="Reviewer feedback" className="mt-4 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900"/><div className="mt-3 flex gap-3"><button onClick={()=>decide(a,"approve")} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white">Approve & publish</button><button onClick={()=>decide(a,"reject")} className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-bold text-white">Reject</button></div></div>)}</div>}</section>;
+
+import { useEffect, useState } from "react";
+import { articleApi, type Article, type ArticleCategory } from "@/lib/articles";
+
+export default function ArticlesWorkspacePage() {
+  const [items, setItems] = useState<Article[]>([]);
+  const [queue, setQueue] = useState<Article[]>([]);
+  const [categories, setCategories] = useState<ArticleCategory[]>([]);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"mine" | "review">("mine");
+
+  async function refresh() {
+    try { setItems(await articleApi.mine()); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not load your articles."); }
+    try { setQueue((await articleApi.reviewQueue()).articles); }
+    catch { setQueue([]); }
+    try { setCategories(await articleApi.categories()); }
+    catch { setCategories([]); }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  async function saveDraft() {
+    setBusy(true);
+    setMessage("");
+    const payload = { title: title.trim(), content, category_id: categoryId || undefined };
+    try {
+      if (editingId) await articleApi.update(editingId, payload);
+      else await articleApi.save(payload);
+      setTitle("");
+      setContent("");
+      setCategoryId("");
+      setEditingId(null);
+      setMessage(editingId ? "Draft updated." : "Draft saved.");
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save draft.");
+    } finally { setBusy(false); }
+  }
+
+  async function submit(id: string) {
+    try {
+      await articleApi.submit(id);
+      setMessage("Article submitted to the shared approval queue.");
+      await refresh();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Submission failed."); }
+  }
+
+  async function decide(article: Article, decision: "approve" | "reject") {
+    try {
+      await articleApi.claim(article.id);
+      await articleApi.decide(article.id, {
+        decision,
+        feedback: feedback.trim() || undefined,
+        scheduled_at: decision === "approve" && scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
+      });
+      setFeedback("");
+      setScheduledAt("");
+      setMessage(decision === "approve" ? (scheduledAt ? "Article scheduled." : "Article approved and published.") : "Article returned to its author.");
+      await refresh();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Review failed."); }
+  }
+
+  return (
+    <section className="space-y-8">
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">Editorial workspace</p>
+        <h1 className="mt-2 text-3xl font-extrabold text-slate-900">Articles</h1>
+        <p className="mt-2 text-sm text-slate-500">Write, manage and review stories for Colombo Beacon.</p>
+      </header>
+      {message && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">{message}</p>}
+      <div className="flex gap-2 border-b border-slate-200 pb-3">
+        <button onClick={() => setTab("mine")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "mine" ? "bg-slate-900 text-white" : "text-slate-600"}`}>My articles</button>
+        <button onClick={() => setTab("review")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "review" ? "bg-slate-900 text-white" : "text-slate-600"}`}>Review queue ({queue.length})</button>
+      </div>
+
+      {tab === "mine" ? (
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-lg font-bold text-slate-900">{editingId ? "Edit your draft" : "Start a story"}</h2>
+            <label className="mt-5 block text-sm font-semibold text-slate-700">Title</label>
+            <input value={title} onChange={event => setTitle(event.target.value)} maxLength={220} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Give your story a title" />
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Category</label>
+            <select value={categoryId} onChange={event => setCategoryId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900">
+              <option value="">No category</option>
+              {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </select>
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Article content</label>
+            <textarea value={content} onChange={event => setContent(event.target.value)} rows={14} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Start writing..." />
+            <p className="mt-2 text-xs text-slate-500">Draft limit: 3 per member. You can edit drafts and articles returned for revision.</p>
+            <div className="mt-5 flex gap-3">
+              <button disabled={busy || title.trim().length < 3} onClick={saveDraft} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? "Saving..." : editingId ? "Update draft" : "Save draft"}</button>
+              {editingId && <button onClick={() => { setEditingId(null); setTitle(""); setContent(""); setCategoryId(""); }} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">Cancel edit</button>}
+            </div>
+          </div>
+          <div className="space-y-3">
+            <h2 className="font-bold text-slate-900">My articles</h2>
+            {items.length === 0 && <p className="rounded-xl bg-white p-5 text-sm text-slate-500">Your drafts and submissions will appear here.</p>}
+            {items.map(article => (
+              <div key={article.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="flex justify-between gap-3"><h3 className="font-semibold text-slate-900">{article.title}</h3><span className="h-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{article.status}</span></div>
+                {article.review_feedback && <p className="mt-2 text-sm text-rose-700">Feedback: {article.review_feedback}</p>}
+                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setContent(article.content); setCategoryId(article.category_id || ""); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit draft</button><button onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700">Submit for approval →</button></div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <p className="text-sm text-slate-500">{queue.length} articles waiting for review.</p>
+          {queue.map(article => (
+            <div key={article.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 className="text-lg font-bold text-slate-900">{article.title}</h2>
+              <p className="mt-2 line-clamp-5 whitespace-pre-wrap text-sm text-slate-600">{article.content}</p>
+              <label className="mt-4 block text-xs font-semibold text-slate-600">Reviewer feedback</label>
+              <textarea value={feedback} onChange={event => setFeedback(event.target.value)} rows={2} placeholder="Required when rejecting; optional when approving" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900" />
+              <label className="mt-3 block text-xs font-semibold text-slate-600">Optional publication date</label>
+              <input type="datetime-local" value={scheduledAt} onChange={event => setScheduledAt(event.target.value)} className="mt-2 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button onClick={() => decide(article, "approve")} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white">{scheduledAt ? "Approve & schedule" : "Approve & publish"}</button>
+                <button onClick={() => decide(article, "reject")} className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-bold text-white">Reject with feedback</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
