@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { articleApi, type Article, type ArticleCategory } from "@/lib/articles";
+import { articleApi, type Article, type ArticleCategory, type ArticleTag } from "@/lib/articles";
 
 export default function ArticlesWorkspacePage() {
   const router = useRouter();
@@ -10,12 +10,18 @@ export default function ArticlesWorkspacePage() {
   const [items, setItems] = useState<Article[]>([]);
   const [queue, setQueue] = useState<Article[]>([]);
   const [categories, setCategories] = useState<ArticleCategory[]>([]);
+  const [tags, setTags] = useState<ArticleTag[]>([]);
   const [title, setTitle] = useState("");
+  const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [anonymous, setAnonymous] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [reviewContent, setReviewContent] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [newCategory, setNewCategory] = useState("");
+  const [newTag, setNewTag] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -35,40 +41,80 @@ export default function ArticlesWorkspacePage() {
     try { setItems(await articleApi.mine()); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not load your articles."); }
     try { setQueue((await articleApi.reviewQueue()).articles); setIsReviewer(true); }
-    catch { setQueue([]); setIsReviewer(false); if (tab === "review") setTab("mine"); }
+    catch { setQueue([]); setIsReviewer(false); }
     try { setCategories(await articleApi.categories()); }
     catch { setCategories([]); }
-  }, [tab]);
+    try { setTags(await articleApi.tags()); }
+    catch { setTags([]); }
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void refresh(); }, 0);
     return () => window.clearTimeout(timer);
   }, [refresh]);
 
-  async function saveDraft(submitImmediately = false) {
+  function resetEditor() {
+    setTitle("");
+    setExcerpt("");
+    setContent("");
+    setCategoryId("");
+    setTagIds([]);
+    setAnonymous(false);
+    setEditingId(null);
+  }
+
+  async function persistArticle() {
+    const payload = {
+      title: title.trim(),
+      excerpt: excerpt.trim() || undefined,
+      content,
+      category_id: categoryId || undefined,
+      tag_ids: tagIds,
+      is_anonymous: anonymous,
+    };
+    if (editingId) return articleApi.update(editingId, payload);
+    return articleApi.save(payload);
+  }
+
+  async function saveDraft() {
     setBusy(true);
     setMessage("");
-    const payload = { title: title.trim(), content, category_id: categoryId || undefined };
     try {
-      if (editingId) await articleApi.update(editingId, payload);
-      else await articleApi.save(payload);
-      setTitle("");
-      setContent("");
-      setCategoryId("");
-      setEditingId(null);
-      setMessage(submitImmediately ? "Article submitted for approval." : editingId ? "Draft updated." : "Draft saved.");
+      await persistArticle();
+      resetEditor();
+      setMessage("Draft saved.");
       await refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save draft.");
     } finally { setBusy(false); }
   }
 
+  async function saveAndSubmit() {
+    if (title.trim().length < 3 || !content.trim()) {
+      setMessage("Add a title and article content before submitting.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      const article = await persistArticle();
+      await articleApi.submit(article.id);
+      resetEditor();
+      setMessage("Article submitted successfully and added to the approval queue.");
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not submit article.");
+    } finally { setBusy(false); }
+  }
+
   async function submit(id: string) {
+    setBusy(true);
     try {
       await articleApi.submit(id);
       setMessage("Article submitted to the shared approval queue.");
       await refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Submission failed."); }
+    finally { setBusy(false); }
   }
 
   async function addCategory() {
@@ -80,15 +126,27 @@ export default function ArticlesWorkspacePage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not create category."); }
   }
 
+  async function addTag() {
+    try {
+      const tag = await articleApi.createTag(newTag.trim());
+      setTags(current => [...current, tag].sort((a, b) => a.name.localeCompare(b.name)));
+      setTagIds(current => [...current, tag.id]);
+      setNewTag("");
+      setMessage("Article tag created.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not create tag."); }
+  }
+
   async function decide(article: Article, decision: "approve" | "reject") {
     try {
       await articleApi.claim(article.id);
       await articleApi.decide(article.id, {
         decision,
         feedback: feedback.trim() || undefined,
+        content: reviewContent.trim() || undefined,
         scheduled_at: decision === "approve" && scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
       });
       setFeedback("");
+      setReviewContent("");
       setScheduledAt("");
       setMessage(decision === "approve" ? (scheduledAt ? "Article scheduled." : "Article approved and published.") : "Article returned to its author.");
       await refresh();
@@ -111,20 +169,29 @@ export default function ArticlesWorkspacePage() {
       {tab === "mine" ? (
         <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-lg font-bold text-slate-900">{editingId ? "Edit your draft" : "Start a story"}</h2>
+            <h2 className="text-lg font-bold text-slate-900">{editingId ? "Edit your article" : "Start a story"}</h2>
             <label className="mt-5 block text-sm font-semibold text-slate-700">Title</label>
             <input value={title} onChange={event => setTitle(event.target.value)} maxLength={220} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Give your story a title" />
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Short summary</label>
+            <textarea value={excerpt} onChange={event => setExcerpt(event.target.value)} maxLength={500} rows={2} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="A short introduction for article cards (optional)" />
             <label className="mt-4 block text-sm font-semibold text-slate-700">Category</label>
             <select value={categoryId} onChange={event => setCategoryId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900">
               <option value="">No category</option>
               {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
             </select>
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Tags</label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {tags.map(tag => <label key={tag.id} className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs text-slate-700"><input type="checkbox" checked={tagIds.includes(tag.id)} onChange={event => setTagIds(current => event.target.checked ? [...current, tag.id] : current.filter(id => id !== tag.id))} />{tag.name}</label>)}
+              {tags.length === 0 && <span className="text-xs text-slate-500">No tags available yet.</span>}
+            </div>
             <label className="mt-4 block text-sm font-semibold text-slate-700">Article content</label>
-            <textarea value={content} onChange={event => setContent(event.target.value)} rows={14} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Start writing..." />
+            <textarea value={content} onChange={event => setContent(event.target.value)} rows={16} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Start writing your story..." />
+            <label className="mt-4 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /> Publish with the byline “Beacon Contributor”</label>
             <p className="mt-2 text-xs text-slate-500">Draft limit: 3 per member. You can edit drafts and articles returned for revision.</p>
-            <div className="mt-5 flex gap-3">
-              <button disabled={busy || title.trim().length < 3} onClick={saveDraft} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? "Saving..." : editingId ? "Update draft" : "Save draft"}</button>
-              {editingId && <button onClick={() => { setEditingId(null); setTitle(""); setContent(""); setCategoryId(""); }} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">Cancel edit</button>}
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button disabled={busy || title.trim().length < 3} onClick={saveDraft} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 disabled:opacity-40">{busy ? "Saving..." : editingId ? "Update draft" : "Save draft"}</button>
+              <button disabled={busy || title.trim().length < 3 || !content.trim()} onClick={saveAndSubmit} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? "Working..." : "Save & submit for approval"}</button>
+              {editingId && <button onClick={resetEditor} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">Cancel edit</button>}
             </div>
           </div>
           <div className="space-y-3">
@@ -134,19 +201,24 @@ export default function ArticlesWorkspacePage() {
               <div key={article.id} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex justify-between gap-3"><h3 className="font-semibold text-slate-900">{article.title}</h3><span className="h-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{article.status}</span></div>
                 {article.review_feedback && <p className="mt-2 text-sm text-rose-700">Feedback: {article.review_feedback}</p>}
-                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setContent(article.content); setCategoryId(article.category_id || ""); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit draft</button><button onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700">Submit for approval →</button></div>}
+                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCategoryId(article.category_id || ""); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button></div>}
               </div>
             ))}
           </div>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold text-slate-900">Manage categories</h2><div className="mt-3 flex flex-wrap gap-2"><input value={newCategory} onChange={event => setNewCategory(event.target.value)} maxLength={100} placeholder="New category name" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"/><button disabled={newCategory.trim().length < 2} onClick={addCategory} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Add category</button></div></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="font-bold text-slate-900">Manage categories and tags</h2>
+            <div className="mt-3 flex flex-wrap gap-2"><input value={newCategory} onChange={event => setNewCategory(event.target.value)} maxLength={100} placeholder="New category name" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"/><button disabled={newCategory.trim().length < 2} onClick={addCategory} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Add category</button></div>
+            <div className="mt-3 flex flex-wrap gap-2"><input value={newTag} onChange={event => setNewTag(event.target.value)} maxLength={60} placeholder="New tag name" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"/><button disabled={newTag.trim().length < 2} onClick={addTag} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-800 disabled:opacity-40">Add tag</button></div>
+          </div>
           <p className="text-sm text-slate-500">{queue.length} articles waiting for review.</p>
           {queue.map(article => (
             <div key={article.id} className="rounded-2xl border border-slate-200 bg-white p-5">
               <h2 className="text-lg font-bold text-slate-900">{article.title}</h2>
               <p className="mt-2 line-clamp-5 whitespace-pre-wrap text-sm text-slate-600">{article.content}</p>
+              <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-slate-700">Edit article before decision</summary><textarea value={reviewContent} onChange={event => setReviewContent(event.target.value)} rows={12} placeholder="Leave blank to keep the author's original content" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900" /></details>
               <label className="mt-4 block text-xs font-semibold text-slate-600">Reviewer feedback</label>
               <textarea value={feedback} onChange={event => setFeedback(event.target.value)} rows={2} placeholder="Required when rejecting; optional when approving" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900" />
               <label className="mt-3 block text-xs font-semibold text-slate-600">Optional publication date</label>
