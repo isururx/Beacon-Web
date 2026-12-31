@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { articleApi } from "@/lib/articles";
 
 export default function ArticleLike({ articleId, initialCount }: { articleId: string; initialCount: number }) {
@@ -8,6 +8,7 @@ export default function ArticleLike({ articleId, initialCount }: { articleId: st
   const [liked, setLiked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { void articleApi.likeStatus(articleId).then(result => { setLiked(result.liked); setCount(result.like_count); }).catch(() => undefined); }, [articleId]);
   async function toggle() {
     if (busy) return;
     setBusy(true); setError("");
