@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { articleApi, type Article, type ArticleCategory } from "@/lib/articles";
 
 export default function ArticlesWorkspacePage() {
@@ -19,16 +19,19 @@ export default function ArticlesWorkspacePage() {
   const [tab, setTab] = useState<"mine" | "review">("mine");
   const [isReviewer, setIsReviewer] = useState(false);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     try { setItems(await articleApi.mine()); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not load your articles."); }
     try { setQueue((await articleApi.reviewQueue()).articles); setIsReviewer(true); }
     catch { setQueue([]); setIsReviewer(false); if (tab === "review") setTab("mine"); }
     try { setCategories(await articleApi.categories()); }
     catch { setCategories([]); }
-  }
+  }, [tab]);
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void refresh(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [refresh]);
 
   async function saveDraft() {
     setBusy(true);
