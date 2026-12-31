@@ -73,10 +73,12 @@ export default function MembersWorkspacePage() {
   useEffect(() => {
     if (!token) return;
     let active = true;
-    loadMembers().catch((err) => {
-      if (active) setError(err instanceof Error ? err.message : "Unable to load members.");
-    }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    const timer = window.setTimeout(() => {
+      loadMembers().catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Unable to load members.");
+      }).finally(() => { if (active) setLoading(false); });
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
   }, [token, loadMembers]);
 
   const visibleMembers = useMemo(() => {
