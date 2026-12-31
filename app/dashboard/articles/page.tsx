@@ -35,7 +35,8 @@ export default function ArticlesWorkspacePage() {
   const [isReviewer, setIsReviewer] = useState(false);
 
   useEffect(() => {
-    setTab(searchParams.get("view") === "review" ? "review" : "mine");
+    const timer = window.setTimeout(() => setTab(searchParams.get("view") === "review" ? "review" : "mine"), 0);
+    return () => window.clearTimeout(timer);
   }, [searchParams]);
 
   function switchTab(next: "mine" | "review") {
