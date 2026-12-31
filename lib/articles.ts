@@ -63,6 +63,22 @@ export const articleApi = {
   tags: () => request<ArticleTag[]>("/tags"),
   createTag: (name: string) =>
     request<ArticleTag>("/tags", { method: "POST", body: JSON.stringify({ name }) }),
+  uploadMedia: async (file: File): Promise<{ url: string; path: string }> => {
+    const token = await getAccessToken();
+    const form = new FormData();
+    form.append("file", file);
+    const response = await fetch(`${API_BASE}/articles/media`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.detail || "Image upload failed");
+    }
+    return response.json();
+  },
   createCategory: (name: string) =>
     request<ArticleCategory>("/categories", { method: "POST", body: JSON.stringify({ name }) }),
   mine: () => request<Article[]>("/mine"),
