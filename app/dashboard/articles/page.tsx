@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { articleApi, type Article, type ArticleCategory, type ArticleTag } from "@/lib/articles";
 
@@ -14,6 +14,10 @@ export default function ArticlesWorkspacePage() {
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [reviewContents, setReviewContents] = useState<Record<string, string>>({});
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [categoryId, setCategoryId] = useState("");
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(false);
@@ -57,6 +61,7 @@ export default function ArticlesWorkspacePage() {
     setTitle("");
     setExcerpt("");
     setContent("");
+    setCoverImageUrl("");
     setCategoryId("");
     setTagIds([]);
     setAnonymous(false);
@@ -68,6 +73,7 @@ export default function ArticlesWorkspacePage() {
       title: title.trim(),
       excerpt: excerpt.trim() || undefined,
       content,
+      cover_image_url: coverImageUrl || undefined,
       category_id: categoryId || undefined,
       tag_ids: tagIds,
       is_anonymous: anonymous,
@@ -76,6 +82,21 @@ export default function ArticlesWorkspacePage() {
     return articleApi.save(payload);
   }
 
+  async function uploadImage(file?: File) {
+    if (!file) return;
+    setUploading(true);
+    setMessage("");
+    try {
+      const uploaded = await articleApi.uploadMedia(file);
+      setContent(current => current + (current && !current.endsWith("\n") ? "\n\n" : "") + `![${file.name}](${uploaded.url})\n`);
+      setMessage("Image uploaded and inserted into your article.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Image upload failed.");
+    } finally {
+      setUploading(false);
+      if (imageInputRef.current) imageInputRef.current.value = "";
+    }
+  }
   async function saveDraft() {
     setBusy(true);
     setMessage("");
@@ -142,11 +163,11 @@ export default function ArticlesWorkspacePage() {
       await articleApi.decide(article.id, {
         decision,
         feedback: feedback.trim() || undefined,
-        content: reviewContent.trim() || undefined,
+        content: reviewContents[article.id]?.trim() || undefined,
         scheduled_at: decision === "approve" && scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
       });
       setFeedback("");
-      setReviewContent("");
+      setReviewContents(current => { const next = { ...current }; delete next[article.id]; return next; });
       setScheduledAt("");
       setMessage(decision === "approve" ? (scheduledAt ? "Article scheduled." : "Article approved and published.") : "Article returned to its author.");
       await refresh();
@@ -184,8 +205,17 @@ export default function ArticlesWorkspacePage() {
               {tags.map(tag => <label key={tag.id} className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs text-slate-700"><input type="checkbox" checked={tagIds.includes(tag.id)} onChange={event => setTagIds(current => event.target.checked ? [...current, tag.id] : current.filter(id => id !== tag.id))} />{tag.name}</label>)}
               {tags.length === 0 && <span className="text-xs text-slate-500">No tags available yet.</span>}
             </div>
+            <label className="mt-4 block text-sm font-semibold text-slate-700">Cover image URL (optional)</label>
+            <input value={coverImageUrl} onChange={event => setCoverImageUrl(event.target.value)} type="url" placeholder="Paste a public image URL" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900" />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => void uploadImage(event.target.files?.[0])} className="hidden" />
+              <button type="button" disabled={uploading} onClick={() => imageInputRef.current?.click()} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-50">{uploading ? "Uploading..." : "Upload image into article"}</button>
+              <span className="text-xs text-slate-500">JPG, PNG, WEBP or GIF · max 5 MB</span>
+            </div>
+            {coverImageUrl && <img src={coverImageUrl} alt="Article cover preview" className="mt-3 max-h-48 rounded-xl object-cover" />}
             <label className="mt-4 block text-sm font-semibold text-slate-700">Article content</label>
-            <textarea value={content} onChange={event => setContent(event.target.value)} rows={16} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900" placeholder="Start writing your story..." />
+            <p className="mt-1 text-xs text-slate-500">Basic Markdown supported: **bold**, *italic*, ## headings, - bullet lists and [links](https://...). Uploaded images are inserted automatically.</p>
+            <textarea value={content} onChange={event => setContent(event.target.value)} rows={16} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-serif text-base leading-7 text-slate-900" placeholder="Start writing your story..." />
             <label className="mt-4 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /> Publish with the byline “Beacon Contributor”</label>
             <p className="mt-2 text-xs text-slate-500">Draft limit: 3 per member. You can edit drafts and articles returned for revision.</p>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -201,7 +231,7 @@ export default function ArticlesWorkspacePage() {
               <div key={article.id} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex justify-between gap-3"><h3 className="font-semibold text-slate-900">{article.title}</h3><span className="h-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{article.status}</span></div>
                 {article.review_feedback && <p className="mt-2 text-sm text-rose-700">Feedback: {article.review_feedback}</p>}
-                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCategoryId(article.category_id || ""); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button></div>}
+                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCoverImageUrl(article.cover_image_url || ""); setCategoryId(article.category_id || ""); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button></div>}
               </div>
             ))}
           </div>
@@ -218,7 +248,7 @@ export default function ArticlesWorkspacePage() {
             <div key={article.id} className="rounded-2xl border border-slate-200 bg-white p-5">
               <h2 className="text-lg font-bold text-slate-900">{article.title}</h2>
               <p className="mt-2 line-clamp-5 whitespace-pre-wrap text-sm text-slate-600">{article.content}</p>
-              <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-slate-700">Edit article before decision</summary><textarea value={reviewContent} onChange={event => setReviewContent(event.target.value)} rows={12} placeholder="Leave blank to keep the author's original content" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900" /></details>
+              <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-slate-700">Edit article before decision</summary><textarea value={reviewContents[article.id] ?? ""} onChange={event => setReviewContents(current => ({ ...current, [article.id]: event.target.value }))} rows={12} placeholder="Leave blank to keep the author's original content" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900" /></details>
               <label className="mt-4 block text-xs font-semibold text-slate-600">Reviewer feedback</label>
               <textarea value={feedback} onChange={event => setFeedback(event.target.value)} rows={2} placeholder="Required when rejecting; optional when approving" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900" />
               <label className="mt-3 block text-xs font-semibold text-slate-600">Optional publication date</label>
