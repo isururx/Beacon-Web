@@ -41,6 +41,7 @@ export type Article = {
 };
 export type ArticleCategory = { id: string; name: string; slug: string };
 export type ArticleTag = { id: string; name: string; slug: string };
+export type ArticleComment = { id: string; parent_id?: string | null; body: string; author_id: string; author_name?: string; created_at?: string };
 export type ArticleDraftPayload = {
   title: string;
   content: string;
@@ -89,6 +90,13 @@ export const articleApi = {
   submit: (id: string) => request<Article>(`/${id}/submit`, { method: "POST" }),
   reviewQueue: () => request<{ pending_count: number; articles: Article[] }>("/review-queue"),
   claim: (id: string) => request<{ locked: boolean }>(`/${id}/claim`, { method: "POST" }),
+  manage: (status?: string) => request<Article[]>(`/manage${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  setFeatured: (id: string, is_featured: boolean) => request<Article>(`/${id}/featured`, { method: "PATCH", body: JSON.stringify({ is_featured }) }),
+  unpublish: (id: string, reason: string) => request<Article>(`/${id}/unpublish`, { method: "POST", body: JSON.stringify({ reason }) }),
+  like: (id: string) => request<{ liked: boolean; like_count: number }>(`/${id}/like`, { method: "POST" }),
+  comments: (id: string) => request<ArticleComment[]>(`/${id}/comments`),
+  addComment: (id: string, body: string, parent_id?: string) => request<ArticleComment>(`/${id}/comments`, { method: "POST", body: JSON.stringify({ body, parent_id }) }),
+  hideComment: (id: string, hidden: boolean) => request<{ id: string; hidden: boolean }>(`/comments/${id}/hide`, { method: "POST", body: JSON.stringify({ hidden }) }),
   decide: (id: string, payload: { decision: "approve" | "reject"; feedback?: string; content?: string; scheduled_at?: string }) =>
     request<Article>(`/${id}/decision`, { method: "POST", body: JSON.stringify(payload) }),
 };
