@@ -73,7 +73,6 @@ export default function MembersWorkspacePage() {
   useEffect(() => {
     if (!token) return;
     let active = true;
-    setLoading(true);
     loadMembers().catch((err) => {
       if (active) setError(err instanceof Error ? err.message : "Unable to load members.");
     }).finally(() => { if (active) setLoading(false); });
