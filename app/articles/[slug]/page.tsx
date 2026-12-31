@@ -1,24 +1,10 @@
-type ArticlePageProps = {
-  params: Promise<{
-    slug: string;
-  }>;
-};
-
-export default async function ArticlePage({params,}: ArticlePageProps) {const { slug } = await params;
-
-  return (
-    <main className="min-h-screen px-6 py-20">
-      <p className="text-sm uppercase tracking-widest text-gray-500">
-        Colombo Beacon
-      </p>
-
-      <h1 className="mt-4 text-4xl font-bold">
-        Article: {slug}
-      </h1>
-
-      <p className="mt-4 text-gray-500">
-        This is a dynamic article page.
-      </p>
-    </main>
-  );
+import Link from "next/link";
+type Props = { params: Promise<{ slug: string }> };
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
+export default async function ArticlePage({ params }: Props) {
+ const { slug } = await params;
+ let article: {title:string;content:string;excerpt?:string;cover_image_url?:string;view_count:number;like_count:number}|null=null;
+ try { const r=await fetch(`${API_BASE}/articles/${encodeURIComponent(slug)}/public`,{cache:"no-store"}); if(r.ok) article=await r.json(); } catch {}
+ if(!article) return <main className="min-h-screen bg-[#020817] px-6 pt-32 text-white"><div className="mx-auto max-w-3xl"><Link href="/articles" className="text-sm text-sky-300">← All articles</Link><h1 className="mt-10 text-4xl font-semibold">This story is unavailable</h1><p className="mt-4 text-slate-400">It may have been unpublished or the link may be incorrect.</p></div></main>;
+ return <main className="min-h-screen bg-[#020817] px-5 pb-24 pt-28 text-white"><article className="mx-auto max-w-3xl"><Link href="/articles" className="text-sm text-sky-300">← All articles</Link><p className="mt-12 text-xs uppercase tracking-[0.3em] text-sky-300">Colombo Beacon Journal</p><h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-6xl">{article.title}</h1>{article.excerpt&&<p className="mt-6 text-xl leading-8 text-slate-400">{article.excerpt}</p>}{article.cover_image_url&&<img src={article.cover_image_url} alt="" className="mt-12 max-h-[560px] w-full rounded-3xl object-cover"/>}<div className="mt-12 max-w-none whitespace-pre-wrap text-base leading-8 text-slate-300">{article.content}</div><p className="mt-12 border-t border-white/10 pt-6 text-sm text-slate-500">{article.view_count.toLocaleString()} reads · {article.like_count.toLocaleString()} likes</p></article></main>;
 }
