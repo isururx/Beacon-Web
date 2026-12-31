@@ -12,6 +12,7 @@ export default function ArticlesWorkspacePage() {
   const [categoryId, setCategoryId] = useState("");
   const [feedback, setFeedback] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [newCategory, setNewCategory] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -52,6 +53,15 @@ export default function ArticlesWorkspacePage() {
       setMessage("Article submitted to the shared approval queue.");
       await refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Submission failed."); }
+  }
+
+  async function addCategory() {
+    try {
+      const category = await articleApi.createCategory(newCategory.trim());
+      setCategories(current => [...current, category].sort((a, b) => a.name.localeCompare(b.name)));
+      setNewCategory("");
+      setMessage("Article category created.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not create category."); }
   }
 
   async function decide(article: Article, decision: "approve" | "reject") {
@@ -115,6 +125,7 @@ export default function ArticlesWorkspacePage() {
         </div>
       ) : (
         <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold text-slate-900">Manage categories</h2><div className="mt-3 flex flex-wrap gap-2"><input value={newCategory} onChange={event => setNewCategory(event.target.value)} maxLength={100} placeholder="New category name" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"/><button disabled={newCategory.trim().length < 2} onClick={addCategory} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Add category</button></div></div>
           <p className="text-sm text-slate-500">{queue.length} articles waiting for review.</p>
           {queue.map(article => (
             <div key={article.id} className="rounded-2xl border border-slate-200 bg-white p-5">
