@@ -40,6 +40,7 @@ export type Article = {
   published_at?: string | null;
 };
 export type ArticleCategory = { id: string; name: string; slug: string };
+export type ArticleTag = { id: string; name: string; slug: string };
 export type ArticleDraftPayload = {
   title: string;
   content: string;
@@ -59,6 +60,9 @@ export const articleApi = {
     return request<Article[]>(query ? `?${query}` : "");
   },
   categories: () => request<ArticleCategory[]>("/categories"),
+  tags: () => request<ArticleTag[]>("/tags"),
+  createTag: (name: string) =>
+    request<ArticleTag>("/tags", { method: "POST", body: JSON.stringify({ name }) }),
   createCategory: (name: string) =>
     request<ArticleCategory>("/categories", { method: "POST", body: JSON.stringify({ name }) }),
   mine: () => request<Article[]>("/mine"),
