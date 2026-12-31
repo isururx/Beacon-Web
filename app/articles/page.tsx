@@ -14,13 +14,14 @@ export default async function ArticlesPage({ searchParams }: Props) {
   let featuredArticles: Article[] = [];
   let unavailable = false;
   try {
-    [articles, categories] = await Promise.all([
+    [articles, categories, featuredArticles] = await Promise.all([
       articleApi.publicList({ q: query, category_id: selectedCategory || undefined }),
       articleApi.categories(),
+      articleApi.publicList({ featured: true }),
     ]);
   } catch { unavailable = true; }
-  const featured = articles[0];
-  const remaining = featured ? articles.slice(1) : [];
+  const featured = !query && !selectedCategory ? featuredArticles[0] : undefined;
+  const remaining = featured ? articles.filter(article => article.id !== featured.id) : articles;
   return (
     <main className="min-h-screen bg-[#020817] px-5 pb-24 pt-28 text-white sm:px-8">
       <section className="mx-auto max-w-7xl">
