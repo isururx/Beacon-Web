@@ -13,7 +13,7 @@ async function loadArticle(slug: string) {
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   try {
-    const article = await loadArticle(slug);
+    const article = await loadArticle(slug, false);
     if (article) {
       const description = article.excerpt || article.content.slice(0, 160);
       return {
