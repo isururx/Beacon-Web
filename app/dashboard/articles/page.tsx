@@ -17,12 +17,13 @@ export default function ArticlesWorkspacePage() {
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [tab, setTab] = useState<"mine" | "review">("mine");
+  const [isReviewer, setIsReviewer] = useState(false);
 
   async function refresh() {
     try { setItems(await articleApi.mine()); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not load your articles."); }
-    try { setQueue((await articleApi.reviewQueue()).articles); }
-    catch { setQueue([]); }
+    try { setQueue((await articleApi.reviewQueue()).articles); setIsReviewer(true); }
+    catch { setQueue([]); setIsReviewer(false); if (tab === "review") setTab("mine"); }
     try { setCategories(await articleApi.categories()); }
     catch { setCategories([]); }
   }
@@ -89,7 +90,7 @@ export default function ArticlesWorkspacePage() {
       {message && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">{message}</p>}
       <div className="flex gap-2 border-b border-slate-200 pb-3">
         <button onClick={() => setTab("mine")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "mine" ? "bg-slate-900 text-white" : "text-slate-600"}`}>My articles</button>
-        <button onClick={() => setTab("review")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "review" ? "bg-slate-900 text-white" : "text-slate-600"}`}>Review queue ({queue.length})</button>
+        {isReviewer && <button onClick={() => setTab("review")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "review" ? "bg-slate-900 text-white" : "text-slate-600"}`}>Review queue ({queue.length})</button>}
       </div>
 
       {tab === "mine" ? (
