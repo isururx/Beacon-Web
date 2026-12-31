@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { articleApi, type Article, type ArticleCategory, type ArticleTag } from "@/lib/articles";
+import { articleApi, type Article, type ArticleCategory, type ArticleTag, type ArticleComment } from "@/lib/articles";
 
 export default function ArticlesWorkspacePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [items, setItems] = useState<Article[]>([]);
   const [queue, setQueue] = useState<Article[]>([]);
+  const [managedArticles, setManagedArticles] = useState<Article[]>([]);
+  const [commentsByArticle, setCommentsByArticle] = useState<Record<string, ArticleComment[]>>({});
   const [categories, setCategories] = useState<ArticleCategory[]>([]);
   const [tags, setTags] = useState<ArticleTag[]>([]);
   const [title, setTitle] = useState("");
@@ -43,8 +45,8 @@ export default function ArticlesWorkspacePage() {
   const refresh = useCallback(async () => {
     try { setItems(await articleApi.mine()); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not load your articles."); }
-    try { setQueue((await articleApi.reviewQueue()).articles); setIsReviewer(true); }
-    catch { setQueue([]); setIsReviewer(false); }
+    try { setQueue((await articleApi.reviewQueue()).articles); setManagedArticles(await articleApi.manage()); setIsReviewer(true); }
+    catch { setQueue([]); setManagedArticles([]); setIsReviewer(false); }
     try { setCategories(await articleApi.categories()); }
     catch { setCategories([]); }
     try { setTags(await articleApi.tags()); }
@@ -156,6 +158,27 @@ export default function ArticlesWorkspacePage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not create tag."); }
   }
 
+  async function toggleFeatured(article: Article) {
+    try { await articleApi.setFeatured(article.id, !article.is_featured); setMessage(article.is_featured ? "Article removed from featured stories." : "Article featured on the journal."); await refresh(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not update featured status."); }
+  }
+
+  async function unpublishArticle(article: Article) {
+    const reason = window.prompt("Why are you unpublishing this article?");
+    if (!reason?.trim()) return;
+    try { await articleApi.unpublish(article.id, reason.trim()); setMessage("Article unpublished."); await refresh(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not unpublish article."); }
+  }
+
+  async function loadComments(article: Article) {
+    try { const rows = await articleApi.comments(article.id); setCommentsByArticle(current => ({ ...current, [article.id]: rows })); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not load comments."); }
+  }
+
+  async function hideComment(article: Article, comment: ArticleComment) {
+    try { await articleApi.hideComment(comment.id, true); await loadComments(article); setMessage("Comment hidden from the public article."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not moderate comment."); }
+  }
   async function decide(article: Article, decision: "approve" | "reject") {
     try {
       await articleApi.claim(article.id);
@@ -241,6 +264,21 @@ export default function ArticlesWorkspacePage() {
             <h2 className="font-bold text-slate-900">Manage categories and tags</h2>
             <div className="mt-3 flex flex-wrap gap-2"><input value={newCategory} onChange={event => setNewCategory(event.target.value)} maxLength={100} placeholder="New category name" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"/><button disabled={newCategory.trim().length < 2} onClick={addCategory} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Add category</button></div>
             <div className="mt-3 flex flex-wrap gap-2"><input value={newTag} onChange={event => setNewTag(event.target.value)} maxLength={60} placeholder="New tag name" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"/><button disabled={newTag.trim().length < 2} onClick={addTag} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-800 disabled:opacity-40">Add tag</button></div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-bold text-slate-900">Published article management</h2><span className="text-xs text-slate-500">{managedArticles.length} recent articles</span></div>
+            <div className="mt-4 space-y-3">
+              {managedArticles.map(article => <div key={article.id} className="rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{article.title}</h3><p className="mt-1 text-xs text-slate-500">{article.status} · {article.view_count.toLocaleString()} reads · {article.like_count.toLocaleString()} likes</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">{article.is_featured ? "Featured" : "Standard"}</span></div>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {article.status === "published" && <button onClick={() => void toggleFeatured(article)} className="text-xs font-bold text-sky-700">{article.is_featured ? "Remove featured" : "Feature article"}</button>}
+                  {article.status === "published" && <button onClick={() => void unpublishArticle(article)} className="text-xs font-bold text-rose-700">Unpublish</button>}
+                  {article.status === "published" && <button onClick={() => void loadComments(article)} className="text-xs font-bold text-slate-700">Moderate comments</button>}
+                </div>
+                {commentsByArticle[article.id] && <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">{commentsByArticle[article.id].length === 0 ? <p className="text-xs text-slate-500">No visible comments.</p> : commentsByArticle[article.id].map(comment => <div key={comment.id} className="flex items-start justify-between gap-3 rounded-lg bg-slate-50 p-3"><div><p className="text-xs font-bold text-slate-700">{comment.author_name || "Member"}</p><p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{comment.body}</p></div><button onClick={() => void hideComment(article, comment)} className="shrink-0 text-xs font-bold text-rose-700">Hide</button></div>)}</div>}
+              </div>)}
+              {managedArticles.length === 0 && <p className="text-sm text-slate-500">No articles to manage yet.</p>}
+            </div>
           </div>
           <p className="text-sm text-slate-500">{queue.length} articles waiting for review.</p>
           {queue.map(article => (
