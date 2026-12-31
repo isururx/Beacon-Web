@@ -28,9 +28,9 @@ export type Article = {
 };
 
 export const articleApi = {
-  publicList: () => request<Article[]>(""),
+  publicList: () => request<Article[]>(""),\n  categories: () => request<ArticleCategory[]>("/categories"),
   mine: () => request<Article[]>("/mine"),
-  save: (payload: { title: string; content: string; excerpt?: string; cover_image_url?: string; is_anonymous?: boolean }) =>
+  save: (payload: ArticleDraftPayload) =>
     request<Article>("", { method: "POST", body: JSON.stringify(payload) }),
   update: (id: string, payload: { title: string; content: string; excerpt?: string; cover_image_url?: string; is_anonymous?: boolean }) =>
     request<Article>(`/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
