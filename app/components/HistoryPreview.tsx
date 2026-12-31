@@ -345,7 +345,7 @@ export default function HistoryPreview() {
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
 
           <p className="text-xs text-gray-600">
-            Drag, click or use the arrows to explore Beacon's history.
+            Drag, click or use the arrows to explore Beacon&apos;s history.
           </p>
 
           <Link

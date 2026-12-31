@@ -10,7 +10,7 @@ export default function CheckEmailPage() {
           Your confirmation request was accepted. Check your inbox and spam folder. Follow the link to verify your email and finish submitting your membership application.
         </p>
         <Link href="/register/recovery" className="mt-6 inline-flex rounded-xl border border-white/15 px-5 py-3 text-sm font-semibold text-blue-300 hover:bg-white/5">
-          Didn't receive the email? Resend it
+          Didn&apos;t receive the email? Resend it
         </Link>
         <p className="mt-6"><Link href="/" className="text-sm text-slate-400 hover:text-white">Back to home</Link></p>
       </div>
