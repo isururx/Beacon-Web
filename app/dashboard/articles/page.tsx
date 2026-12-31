@@ -18,6 +18,7 @@ export default function ArticlesWorkspacePage() {
   const [content, setContent] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [autoSaveState, setAutoSaveState] = useState("");
   const [reviewContents, setReviewContents] = useState<Record<string, string>>({});
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [categoryId, setCategoryId] = useState("");
@@ -239,7 +240,7 @@ export default function ArticlesWorkspacePage() {
             <p className="mt-1 text-xs text-slate-500">Basic Markdown supported: **bold**, *italic*, ## headings, - bullet lists and [links](https://...). Uploaded images are inserted automatically.</p>
             <textarea value={content} onChange={event => setContent(event.target.value)} rows={16} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-serif text-base leading-7 text-slate-900" placeholder="Start writing your story..." />
             <label className="mt-4 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /> Publish with the byline “Beacon Contributor”</label>
-            <p className="mt-2 text-xs text-slate-500">Draft limit: 3 per member. You can edit drafts and articles returned for revision.</p>
+            <p className="mt-2 text-xs text-slate-500">Draft limit: 3 per member. Existing drafts autosave after a short pause. {autoSaveState}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button disabled={busy || title.trim().length < 3} onClick={saveDraft} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 disabled:opacity-40">{busy ? "Saving..." : editingId ? "Update draft" : "Save draft"}</button>
               <button disabled={busy || title.trim().length < 3 || !content.trim()} onClick={saveAndSubmit} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white disabled:opacity-40">{busy ? "Working..." : "Save & submit for approval"}</button>
@@ -253,7 +254,7 @@ export default function ArticlesWorkspacePage() {
               <div key={article.id} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex justify-between gap-3"><h3 className="font-semibold text-slate-900">{article.title}</h3><span className="h-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{article.status}</span></div>
                 {article.review_feedback && <p className="mt-2 text-sm text-rose-700">Feedback: {article.review_feedback}</p>}
-                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCoverImageUrl(article.cover_image_url || ""); setCategoryId(article.category_id || ""); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button></div>}
+                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCoverImageUrl(article.cover_image_url || ""); setCategoryId(article.category_id || ""); setTagIds((article.tags || []).map(tag => tag.id)); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button></div>}
               </div>
             ))}
           </div>
