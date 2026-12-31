@@ -4,25 +4,25 @@ import ShareArticle from "./ShareArticle";
 type Props = { params: Promise<{ slug: string }> };
 
 function renderInline(text: string, keyPrefix: string) {
-  const parts = text.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|\\[[^\\]]+\\]\\(https?:\\/\\/[^)]+\\))/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g);
   return parts.map((part, index) => {
     const key = `${keyPrefix}-${index}`;
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={key}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("*") && part.endsWith("*")) return <em key={key}>{part.slice(1, -1)}</em>;
-    const link = part.match(/^\\[([^\\]]+)\\]\\((https?:\\/\\/[^)]+)\\)$/);
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
     if (link) return <a key={key} href={link[2]} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline">{link[1]}</a>;
     return <span key={key}>{part}</span>;
   });
 }
 
 function renderArticleBody(content: string) {
-  return content.split(/\\n{2,}/).map((block, index) => {
+  return content.split(/\n{2,}/).map((block, index) => {
     const key = `block-${index}`;
-    const image = block.trim().match(/^!\\[([^\\]]*)\\]\\((https?:\\/\\/[^)]+)\\)$/);
+    const image = block.trim().match(/^!\[([^\]]*)\]\((https?:\/\/[^)]+)\)$/);
     if (image) return <figure key={key} className="my-8"><img src={image[2]} alt={image[1]} className="max-h-[620px] w-full rounded-2xl object-contain" /></figure>;
     if (block.startsWith("## ")) return <h2 key={key} className="mt-10 text-2xl font-semibold text-white">{renderInline(block.slice(3), key)}</h2>;
     if (block.startsWith("# ")) return <h2 key={key} className="mt-10 text-3xl font-bold text-white">{renderInline(block.slice(2), key)}</h2>;
-    if (block.split("\\n").every(line => line.startsWith("- "))) return <ul key={key} className="my-5 list-disc space-y-2 pl-6">{block.split("\\n").map((line, item) => <li key={`${key}-${item}`}>{renderInline(line.slice(2), `${key}-${item}`)}</li>)}</ul>;
+    if (block.split("\n").every(line => line.startsWith("- "))) return <ul key={key} className="my-5 list-disc space-y-2 pl-6">{block.split("\n").map((line, item) => <li key={`${key}-${item}`}>{renderInline(line.slice(2), `${key}-${item}`)}</li>)}</ul>;
     return <p key={key} className="my-5 whitespace-pre-wrap">{renderInline(block, key)}</p>;
   });
 }
