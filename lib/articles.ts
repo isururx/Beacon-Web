@@ -50,7 +50,7 @@ export type ArticleDraftPayload = {
 };
 
 export const articleApi = {
-  publicList: () => request<Article[]>(""),
+  publicList: (filters: { q?: string; category_id?: string } = {}) => {\n    const params = new URLSearchParams();\n    if (filters.q) params.set("q", filters.q);\n    if (filters.category_id) params.set("category_id", filters.category_id);\n    const query = params.toString();\n    return request<Article[]>(query ? `?${query}` : "");\n  },
   categories: () => request<ArticleCategory[]>("/categories"),
   mine: () => request<Article[]>("/mine"),
   save: (payload: ArticleDraftPayload) =>
