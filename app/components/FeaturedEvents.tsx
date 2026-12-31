@@ -31,7 +31,7 @@ export default function FeaturedEvents({
         <div className="mb-8 flex items-end justify-between md:mb-10">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-blue-400">
-              What's happening
+              What&apos;s happening
             </p>
 
             <h2 className="text-4xl font-semibold tracking-tight text-white md:text-6xl">
