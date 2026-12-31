@@ -14,7 +14,7 @@ export default function ArticleComments({ articleId }: { articleId: string }) {
     try { setComments(await articleApi.comments(articleId)); }
     catch { setMessage("Comments are temporarily unavailable."); }
   }, [articleId]);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { const timer = window.setTimeout(() => { void refresh(); }, 0); return () => window.clearTimeout(timer); }, [refresh]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!body.trim()) return;
