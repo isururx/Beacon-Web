@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getAccessToken, signOutEverywhere } from "@/lib/auth";
 
 type Profile = { id: string; email: string | null; full_name: string; role: string | null; is_admin: boolean; account_type: "admin" | "member"; must_change_password?: boolean };
@@ -14,6 +14,7 @@ const iconMap: Record<string, string> = {
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [canReview, setCanReview] = useState(false);
@@ -106,7 +107,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         <nav className="flex flex-col gap-1">
           {loading ? <div className="space-y-2 px-1" aria-label="Loading navigation"><div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" /><div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" /><div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" /></div> : nav.map((item) => {
             const active = item.href === "/dashboard/articles?view=review"
-              ? pathname === "/dashboard/articles" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "review"
+              ? pathname === "/dashboard/articles" && searchParams.get("view") === "review"
               : pathname === item.href;
             return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold transition ${active ? "bg-[#203b60] text-white shadow-[inset_3px_0_0_#76a9fa]" : "text-slate-400 hover:bg-white/[0.06] hover:text-white"}`}>
