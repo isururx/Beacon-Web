@@ -21,18 +21,41 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export type Article = {
-  id: string; title: string; slug: string; excerpt?: string | null; content: string;
-  cover_image_url?: string | null; status: string; view_count: number; like_count: number;
-  is_featured: boolean; review_feedback?: string | null; scheduled_at?: string | null;
+  id: string;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  content: string;
+  cover_image_url?: string | null;
+  category_id?: string | null;
+  is_anonymous?: boolean;
+  status: string;
+  view_count: number;
+  like_count: number;
+  is_featured: boolean;
+  review_feedback?: string | null;
+  scheduled_at?: string | null;
   published_at?: string | null;
 };
 
+export type ArticleCategory = { id: string; name: string; slug: string };
+export type ArticleDraftPayload = {
+  title: string;
+  content: string;
+  excerpt?: string;
+  cover_image_url?: string;
+  category_id?: string;
+  is_anonymous?: boolean;
+  tag_ids?: string[];
+};
+
 export const articleApi = {
-  publicList: () => request<Article[]>(""),\n  categories: () => request<ArticleCategory[]>("/categories"),
+  publicList: () => request<Article[]>(""),
+  categories: () => request<ArticleCategory[]>("/categories"),
   mine: () => request<Article[]>("/mine"),
   save: (payload: ArticleDraftPayload) =>
     request<Article>("", { method: "POST", body: JSON.stringify(payload) }),
-  update: (id: string, payload: { title: string; content: string; excerpt?: string; cover_image_url?: string; is_anonymous?: boolean }) =>
+  update: (id: string, payload: ArticleDraftPayload) =>
     request<Article>(`/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   submit: (id: string) => request<Article>(`/${id}/submit`, { method: "POST" }),
   reviewQueue: () => request<{ pending_count: number; articles: Article[] }>("/review-queue"),
