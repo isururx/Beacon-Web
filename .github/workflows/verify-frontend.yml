@@ -19,6 +19,12 @@ jobs:
           cache: npm
       - name: Install dependencies and reconcile lockfile
         run: npm install --no-audit --no-fund
+      - name: Upload synchronized lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: synchronized-package-lock
+          path: package-lock.json
+          if-no-files-found: error
       - name: Lint
         run: npm run lint
       - name: Production build
