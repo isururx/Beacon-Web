@@ -54,10 +54,11 @@ export type ArticleDraftPayload = {
 };
 
 export const articleApi = {
-  publicList: (filters: { q?: string; category_id?: string } = {}) => {
+  publicList: (filters: { q?: string; category_id?: string; featured?: boolean } = {}) => {
     const params = new URLSearchParams();
     if (filters.q) params.set("q", filters.q);
     if (filters.category_id) params.set("category_id", filters.category_id);
+    if (filters.featured) params.set("featured", "true");
     const query = params.toString();
     return request<Article[]>(query ? `?${query}` : "");
   },
