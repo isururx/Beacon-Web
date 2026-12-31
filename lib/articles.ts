@@ -56,7 +56,9 @@ export const articleApi = {
     const query = params.toString();
     return request<Article[]>(query ? `?${query}` : "");
   },
-  categories: () => request<ArticleCategory[]>("/categories"),\n  createCategory: (name: string) => request<ArticleCategory>("/categories", { method: "POST", body: JSON.stringify({ name }) }),
+  categories: () => request<ArticleCategory[]>("/categories"),
+  createCategory: (name: string) =>
+    request<ArticleCategory>("/categories", { method: "POST", body: JSON.stringify({ name }) }),
   mine: () => request<Article[]>("/mine"),
   save: (payload: ArticleDraftPayload) =>
     request<Article>("", { method: "POST", body: JSON.stringify(payload) }),
