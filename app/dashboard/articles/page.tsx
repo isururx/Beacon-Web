@@ -140,6 +140,11 @@ export default function ArticlesWorkspacePage() {
     } finally { setBusy(false); }
   }
 
+  async function deleteArticle(article: Article) {
+    if (!window.confirm(`Delete "${article.title}"? This cannot be undone.`)) return;
+    try { await articleApi.remove(article.id); setMessage("Article deleted."); await refresh(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not delete article."); }
+  }
   async function submit(id: string) {
     setBusy(true);
     try {
@@ -264,7 +269,7 @@ export default function ArticlesWorkspacePage() {
               <div key={article.id} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex justify-between gap-3"><h3 className="font-semibold text-slate-900">{article.title}</h3><span className="h-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{article.status}</span></div>
                 {article.review_feedback && <p className="mt-2 text-sm text-rose-700">Feedback: {article.review_feedback}</p>}
-                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCoverImageUrl(article.cover_image_url || ""); setCategoryId(article.category_id || ""); setTagIds((article.tags || []).map(tag => tag.id)); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button></div>}
+                {["draft", "rejected"].includes(article.status) && <div className="mt-3 flex gap-4"><button onClick={() => { setEditingId(article.id); setTitle(article.title); setExcerpt(article.excerpt || ""); setContent(article.content); setCoverImageUrl(article.cover_image_url || ""); setCategoryId(article.category_id || ""); setTagIds((article.tags || []).map(tag => tag.id)); setAnonymous(Boolean(article.is_anonymous)); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-sm font-bold text-slate-700">Edit article</button><button disabled={busy} onClick={() => submit(article.id)} className="text-sm font-bold text-sky-700 disabled:opacity-40">Submit for approval →</button><button disabled={busy} onClick={() => void deleteArticle(article)} className="text-sm font-bold text-rose-700 disabled:opacity-40">Delete</button></div>}
               </div>
             ))}
           </div>
