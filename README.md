@@ -293,3 +293,8 @@ The public editorial experience lives at `/articles`, with shareable article pag
 - Article detail pages provide Open Graph metadata and native share/copy-link support.
 
 Set `NEXT_PUBLIC_API_URL` to the backend API base URL (for example, `https://api.example.com/api/v1`). The default is `http://localhost:8000/api/v1` for local development.
+
+
+### Dependency lockfile
+
+The frontend verification workflow runs `npm install` and commits any required `package-lock.json` reconciliation to the feature branch before linting and building. For local clean installs, use `npm ci` after pulling the synchronized lockfile.
