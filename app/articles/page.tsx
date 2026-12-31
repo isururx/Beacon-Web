@@ -11,6 +11,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
   const selectedCategory = params.category || "";
   let articles: Article[] = [];
   let categories: ArticleCategory[] = [];
+  let featuredArticles: Article[] = [];
   let unavailable = false;
   try {
     [articles, categories] = await Promise.all([
