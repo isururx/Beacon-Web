@@ -28,6 +28,8 @@ jobs:
             git commit -m "chore: synchronize npm lockfile"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+      - name: Verify clean lockfile install
+        run: npm ci
       - name: Upload synchronized lockfile for review
         uses: actions/upload-artifact@v4
         with:
