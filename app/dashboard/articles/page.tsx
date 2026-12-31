@@ -22,7 +22,6 @@ export default function ArticlesWorkspacePage() {
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [reviewContent, setReviewContent] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [newCategory, setNewCategory] = useState("");
   const [newTag, setNewTag] = useState("");
