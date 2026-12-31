@@ -61,7 +61,6 @@ export default function ArticlesWorkspacePage() {
 
   useEffect(() => {
     if (!editingId || busy || title.trim().length < 3) return;
-    setAutoSaveState("Changes pending...");
     const timer = window.setTimeout(async () => {
       try {
         await articleApi.update(editingId, { title: title.trim(), excerpt: excerpt.trim() || undefined, content, cover_image_url: coverImageUrl || undefined, category_id: categoryId || undefined, tag_ids: tagIds, is_anonymous: anonymous });
