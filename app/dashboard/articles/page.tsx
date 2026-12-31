@@ -59,6 +59,17 @@ export default function ArticlesWorkspacePage() {
     return () => window.clearTimeout(timer);
   }, [refresh]);
 
+  useEffect(() => {
+    if (!editingId || busy || title.trim().length < 3) return;
+    setAutoSaveState("Changes pending...");
+    const timer = window.setTimeout(async () => {
+      try {
+        await articleApi.update(editingId, { title: title.trim(), excerpt: excerpt.trim() || undefined, content, cover_image_url: coverImageUrl || undefined, category_id: categoryId || undefined, tag_ids: tagIds, is_anonymous: anonymous });
+        setAutoSaveState("All changes saved");
+      } catch { setAutoSaveState("Autosave failed — use Save draft to retry"); }
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [title, excerpt, content, coverImageUrl, categoryId, tagIds, anonymous, editingId, busy]);
   function resetEditor() {
     setTitle("");
     setExcerpt("");
