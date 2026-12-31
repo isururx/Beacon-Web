@@ -4,8 +4,8 @@ import ShareArticle from "./ShareArticle";
 type Props = { params: Promise<{ slug: string }> };
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
 
-async function loadArticle(slug: string) {
-  const response = await fetch(`${API_BASE}/articles/${encodeURIComponent(slug)}/public`, { cache: "no-store" });
+async function loadArticle(slug: string, trackView = true) {
+  const response = await fetch(`${API_BASE}/articles/${encodeURIComponent(slug)}/public?track_view=${trackView}`, { cache: "no-store" });
   if (!response.ok) return null;
   return response.json();
 }
