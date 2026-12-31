@@ -29,6 +29,7 @@ export type Article = {
   cover_image_url?: string | null;
   category_id?: string | null;
   category_name?: string | null;
+  tags?: ArticleTag[];
   author_name?: string | null;
   is_anonymous?: boolean;
   status: string;
