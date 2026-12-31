@@ -28,6 +28,8 @@ export type Article = {
   content: string;
   cover_image_url?: string | null;
   category_id?: string | null;
+  category_name?: string | null;
+  author_name?: string | null;
   is_anonymous?: boolean;
   status: string;
   view_count: number;
